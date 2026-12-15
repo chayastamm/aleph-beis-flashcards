@@ -1,9 +1,10 @@
 import { ImageSourcePropType } from 'react-native';
 import { COLORS } from './theme';
 
-// The 22 Hebrew letters in aleph-beis order, then the five ending (sofit) forms.
-export const HEBREW_BASIC_LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
-export const HEBREW_ENDING_LETTERS = 'ךםןףץ'.split('');
+// Each entry is one card. Keep combining dots attached to their letters.
+export const HEBREW_BASIC_LETTERS =
+  'א בּ ב ג ד ה ו ז ח ט י כּ כ ל מ נ ס ע פּ פ צ ק ר שׁ שׂ תּ ת'.split(' ');
+export const HEBREW_ENDING_LETTERS = 'ךּ ך ם ן ףּ ף ץ'.split(' ');
 
 // What the flashcards teach, picked from the home-screen menu.
 export type Subject = 'letters' | 'numbers' | 'shapes' | 'colors' | 'sightWords';

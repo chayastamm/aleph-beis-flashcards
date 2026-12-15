@@ -2,7 +2,7 @@ import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, HEBREW_BASIC_LETTERS
 import { COLOR_CARD_FILLS, ColorCardName, OTHER_COLOR_CARDS, BASIC_COLOR_CARDS } from './constants/colorCards';
 import { EASY_SHAPES, HARD_SHAPES, ShapeName } from './constants/shapes';
 import { EASY_SIGHT_WORDS, HARD_SIGHT_WORDS, MEDIUM_SIGHT_WORDS } from './constants/sightWords';
-import { CARD_COLORS, COLORS, HEBREW_FONT_FAMILY, READER_FONT_FAMILY } from './constants/theme';
+import { CARD_COLORS, COLORS, HEBREW_ENDING_FONT_FAMILY, HEBREW_FONT_FAMILY, READER_FONT_FAMILY } from './constants/theme';
 
 export function getSubjectOption(subject: Subject): SubjectOption {
   return SUBJECT_OPTIONS.find((option) => option.subject === subject)!;
@@ -56,8 +56,9 @@ export function isColorCard(card: string): card is ColorCardName {
   return Object.hasOwn(COLOR_CARD_FILLS, card);
 }
 
-// Andika has no Hebrew glyphs, so Hebrew cards and labels render in Secular One.
+// Andika has no Hebrew glyphs. Use a lighter face for ending forms, including the picker sample.
 export function getReaderFontFamily(text: string): string {
+  if (/^[ךםןףץ\u05BC]+$/.test(text)) return HEBREW_ENDING_FONT_FAMILY;
   return /[\u0590-\u05FF]/.test(text) ? HEBREW_FONT_FAMILY : READER_FONT_FAMILY;
 }
 
@@ -168,10 +169,12 @@ const CARD_LINE_HEIGHT_TO_FONT_SIZE = 1.35;
 
 // Fills the card with a single letter or digit; longer cards (two-digit numbers, words) shrink so they fit across.
 export function getCardTextSize(card: string, cardWidth: number): { fontSize: number; lineHeight: number } {
+  // Combining dots take no width; a dotted Hebrew letter is still one glyph.
+  const letterCount = [...card.replace(/\p{Mark}/gu, '')].length;
   let fontSizeToCardWidth = SINGLE_CHARACTER_FONT_SIZE_TO_CARD_WIDTH;
-  if (card.length === 2) fontSizeToCardWidth = TWO_CHARACTER_FONT_SIZE_TO_CARD_WIDTH;
-  if (card.length > 2) {
-    fontSizeToCardWidth = Math.min(MAX_WORD_FONT_SIZE_TO_CARD_WIDTH, WORD_WIDTH_TO_CARD_WIDTH_PER_LETTER / card.length);
+  if (letterCount === 2) fontSizeToCardWidth = TWO_CHARACTER_FONT_SIZE_TO_CARD_WIDTH;
+  if (letterCount > 2) {
+    fontSizeToCardWidth = Math.min(MAX_WORD_FONT_SIZE_TO_CARD_WIDTH, WORD_WIDTH_TO_CARD_WIDTH_PER_LETTER / letterCount);
   }
   const fontSize = cardWidth * fontSizeToCardWidth;
   return { fontSize, lineHeight: fontSize * CARD_LINE_HEIGHT_TO_FONT_SIZE };
