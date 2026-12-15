@@ -31,6 +31,9 @@ export function Game() {
   const [isSoundEnabled, setIsSoundEnabled] = useState(false);
   // The cards in this round, in deck order, and the ones missed when auto-redo is off.
   const [roundCards, setRoundCards] = useState<string[]>([]);
+  // The full deck the round came from, kept for the results grid. A retry round keeps
+  // its original deck, and a random deck stays fixed for the whole round it dealt.
+  const [deckCards, setDeckCards] = useState<string[]>([]);
   const [missedCards, setMissedCards] = useState<string[]>([]);
   // Cards taken out of this round without being played: dropped by picking fewer cards, or left when ending early.
   const [skippedCards, setSkippedCards] = useState<string[]>([]);
@@ -43,10 +46,12 @@ export function Game() {
   const { playDing, playBuzzer } = useSoundEffects(isSoundEnabled);
 
   // Plays the full deck, or just the given cards (e.g. a retry of missed ones).
-  const startRound = (selectedDeckType: DeckType, cards = getCardsForDeck(selectedDeckType)) => {
+  const startRound = (selectedDeckType: DeckType, cards?: string[]) => {
+    const roundDeck = cards ?? getCardsForDeck(selectedDeckType);
+    if (cards === undefined) setDeckCards(roundDeck);
     setDeckType(selectedDeckType);
-    setRoundCards(cards);
-    setRemainingCards(shuffled(cards));
+    setRoundCards(roundDeck);
+    setRemainingCards(shuffled(roundDeck));
     setMissedCards([]);
     setSkippedCards([]);
     setEndedEarlyFromCount(null);
@@ -168,7 +173,7 @@ export function Game() {
           <FinishScreen
             cardNoun={cardNoun}
             roundCards={roundCards}
-            deckCards={getCardsForDeck(deckType)}
+            deckCards={deckCards}
             skippedCards={skippedCards}
             endedEarlyFromCount={endedEarlyFromCount}
             missedCards={isAutoRedoEnabled ? null : missedCards}

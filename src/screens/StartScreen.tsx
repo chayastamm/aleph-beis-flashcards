@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Text, View } from 'react-native';
+import { Animated, ScrollView, Text, View } from 'react-native';
 import { GlowPressable } from '../components/GlowPressable';
 import { HomeIconButton } from '../components/HomeIconButton';
 import { SubjectLogo } from '../components/SubjectLogo';
@@ -53,14 +53,16 @@ export function StartScreen({
     return () => pulseLoop.stop();
   }, [logoScale]);
 
-  return (
-    <View style={commonStyles.centeredContent}>
+  // More than a rowful of deck buttons (Letters with Nekudos) wraps into a grid.
+  const isDeckGrid = deckOptions.length > 4;
+  const body = (
+    <>
       <Text style={startScreenStyles.welcomeTitle}>WELCOME!</Text>
       <Text style={startScreenStyles.subtitle}>Select a deck of flashcards to begin.</Text>
       <Animated.View style={{ transform: [{ scale: logoScale }] }}>
         <SubjectLogo subject={subject} style={startScreenStyles.logo} />
       </Animated.View>
-      <View style={startScreenStyles.deckButtonRow}>
+      <View style={[startScreenStyles.deckButtonRow, isDeckGrid && startScreenStyles.deckButtonGrid]}>
         {deckOptions.map(({ deckType, label, caption, accessibilityLabel, color }) => (
           <GlowPressable
             key={deckType}
@@ -68,7 +70,7 @@ export function StartScreen({
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
             glowColor={color}
-            style={[startScreenStyles.deckButton, { backgroundColor: color }]}
+            style={[startScreenStyles.deckButton, isDeckGrid && startScreenStyles.deckGridButton, { backgroundColor: color }]}
           >
             <Text
               numberOfLines={1}
@@ -111,6 +113,14 @@ export function StartScreen({
         />
       </View>
       <HomeIconButton onPress={onHome} style={homeIconButtonStyles.topLeftCorner} />
-    </View>
+    </>
   );
+  if (isDeckGrid) {
+    return (
+      <ScrollView style={commonStyles.fill} contentContainerStyle={startScreenStyles.gridScrollContent}>
+        {body}
+      </ScrollView>
+    );
+  }
+  return <View style={commonStyles.centeredContent}>{body}</View>;
 }

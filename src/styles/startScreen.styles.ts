@@ -13,6 +13,10 @@ export const startScreenStyles = StyleSheet.create({
   },
   logo: { width: 280, height: 160 },
   deckButtonRow: { flexDirection: 'row', width: '100%', maxWidth: 460, gap: 10, marginTop: 36 },
+  // Many-button decks (Letters with Nekudos) wrap into a grid instead of one row.
+  deckButtonGrid: { flexWrap: 'wrap', justifyContent: 'center' },
+  deckGridButton: { flex: 0, flexBasis: '30%' },
+  gridScrollContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   deckButton: {
     flex: 1,
     paddingVertical: 14,

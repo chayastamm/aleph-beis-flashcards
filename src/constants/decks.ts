@@ -6,11 +6,20 @@ export const HEBREW_BASIC_LETTERS =
   'א בּ ב ג ד ה ו ז ח ט י כּ כ ל מ נ ס ע פּ פ צ ק ר שׁ שׂ תּ ת'.split(' ');
 export const HEBREW_ENDING_LETTERS = 'ךּ ך ם ן ףּ ף ץ'.split(' ');
 
-// Nekudos shown on an aleph, the way vowel charts present them. Keep each mark
-// attached to its letter. Easy is Chaya's five; hard is the other seven of the
-// twelve main nekudos (shva, cholam, kubutz, shuruk, and the three chatafs).
-export const NEKUDOS_EASY = 'אָ אַ אֶ אִ אֵ'.split(' ');
-export const NEKUDOS_HARD = 'אֹ אֻ אְ אוּ אֲ אֱ אֳ'.split(' ');
+// Nekudos alone, with no carrier letter on the card. A no-break space carries
+// each combining mark so it renders by itself; shuruk is vav with a dagesh,
+// the way the vowel is written. Easy is Chaya's five; hard is the other seven
+// of the twelve main nekudos (shva, cholam, kubutz, shuruk, and the chatafs).
+export const NEKUDOS_EASY = ' ָ  ַ  ֶ  ִ  ֵ'.split(' ');
+export const NEKUDOS_HARD = ' ֹ  ֻ  ְ וּ  ֲ  ֱ  ֳ'.split(' ');
+
+// The twelve nekudos as they go on letters. Shuruk is a vav with a dagesh
+// after the letter; the rest are combining marks placed on it.
+export const NEKUDAH_MARKS = {
+  kamatz: 'ָ', pasach: 'ַ', segol: 'ֶ', chirik: 'ִ', tzairai: 'ֵ',
+  cholam: 'ֹ', kubutz: 'ֻ', shva: 'ְ', shuruk: 'וּ',
+  chatafPasach: 'ֲ', chatafSegol: 'ֱ', chatafKamatz: 'ֳ',
+} as const;
 
 // What the flashcards teach, picked from the home-screen menu.
 export type Subject = 'letters' | 'numbers' | 'shapes' | 'colors' | 'sightWords';
@@ -22,6 +31,19 @@ export type DeckType =
   | 'nekudosEasy'
   | 'nekudosHard'
   | 'nekudosAll'
+  | 'lettersNekudosKamatz'
+  | 'lettersNekudosPasach'
+  | 'lettersNekudosSegol'
+  | 'lettersNekudosChirik'
+  | 'lettersNekudosTzairai'
+  | 'lettersNekudosCholam'
+  | 'lettersNekudosKubutz'
+  | 'lettersNekudosShva'
+  | 'lettersNekudosShuruk'
+  | 'lettersNekudosChatafPasach'
+  | 'lettersNekudosChatafSegol'
+  | 'lettersNekudosChatafKamatz'
+  | 'lettersNekudosRandom'
   | 'shapesEasy'
   | 'shapesHard'
   | 'colorsBasic'
@@ -90,21 +112,21 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     deckOptions: [
       {
         deckType: 'nekudosEasy',
-        label: 'אָאַ',
+        label: ' ָ ַ',
         caption: 'Easy',
         accessibilityLabel: 'Easy Nekudos',
         color: COLORS.red,
       },
       {
         deckType: 'nekudosHard',
-        label: 'אְאֹ',
+        label: ' ְ ֹ',
         caption: 'Hard',
         accessibilityLabel: 'Hard Nekudos',
         color: COLORS.blue,
       },
       {
         deckType: 'nekudosAll',
-        label: 'אָ-אֳ',
+        label: ' ָ- ֳ',
         caption: 'All',
         accessibilityLabel: 'All Nekudos',
         color: COLORS.yellow,
@@ -114,13 +136,24 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
   {
     subject: 'shapes',
     menuLabel: 'Letters with Nekudos',
-    cardNoun: 'shapes',
+    cardNoun: 'letters',
     logo: null,
+    // One deck per nekudah, then a deck that assigns a random nekudah to each letter.
     deckOptions: [
-      { deckType: 'shapesEasy', label: 'Easy', accessibilityLabel: 'Easy shapes', color: COLORS.red },
-      { deckType: 'shapesHard', label: 'Hard', accessibilityLabel: 'Hard shapes', color: COLORS.blue },
+      { deckType: 'lettersNekudosKamatz', label: 'אָ', caption: 'Kamatz', accessibilityLabel: 'Letters with kamatz', color: COLORS.red },
+      { deckType: 'lettersNekudosPasach', label: 'אַ', caption: 'Pasach', accessibilityLabel: 'Letters with pasach', color: COLORS.blue },
+      { deckType: 'lettersNekudosSegol', label: 'אֶ', caption: 'Segol', accessibilityLabel: 'Letters with segol', color: COLORS.yellow },
+      { deckType: 'lettersNekudosChirik', label: 'אִ', caption: 'Chirik', accessibilityLabel: 'Letters with chirik', color: COLORS.green },
+      { deckType: 'lettersNekudosTzairai', label: 'אֵ', caption: 'Tzairai', accessibilityLabel: 'Letters with tzairai', color: COLORS.red },
+      { deckType: 'lettersNekudosCholam', label: 'אֹ', caption: 'Cholam', accessibilityLabel: 'Letters with cholam', color: COLORS.blue },
+      { deckType: 'lettersNekudosKubutz', label: 'אֻ', caption: 'Kubutz', accessibilityLabel: 'Letters with kubutz', color: COLORS.yellow },
+      { deckType: 'lettersNekudosShva', label: 'אְ', caption: 'Shva', accessibilityLabel: 'Letters with shva', color: COLORS.green },
+      { deckType: 'lettersNekudosShuruk', label: 'אוּ', caption: 'Shuruk', accessibilityLabel: 'Letters with shuruk', color: COLORS.red },
+      { deckType: 'lettersNekudosChatafPasach', label: 'אֲ', caption: 'Chataf Pasach', accessibilityLabel: 'Letters with chataf pasach', color: COLORS.blue },
+      { deckType: 'lettersNekudosChatafSegol', label: 'אֱ', caption: 'Chataf Segol', accessibilityLabel: 'Letters with chataf segol', color: COLORS.yellow },
+      { deckType: 'lettersNekudosChatafKamatz', label: 'אֳ', caption: 'Chataf Kamatz', accessibilityLabel: 'Letters with chataf kamatz', color: COLORS.green },
+      { deckType: 'lettersNekudosRandom', label: 'אָ אֹ', caption: 'Random', accessibilityLabel: 'Letters with random nekudos', color: COLORS.red },
     ],
-    answerToggleDeckTypes: ['shapesHard'],
   },
   {
     subject: 'colors',

@@ -1,4 +1,4 @@
-import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, HEBREW_BASIC_LETTERS, HEBREW_ENDING_LETTERS, NEKUDOS_EASY, NEKUDOS_HARD } from './constants/decks';
+import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, HEBREW_BASIC_LETTERS, HEBREW_ENDING_LETTERS, NEKUDOS_EASY, NEKUDOS_HARD, NEKUDAH_MARKS } from './constants/decks';
 import { COLOR_CARD_FILLS, ColorCardName, OTHER_COLOR_CARDS, BASIC_COLOR_CARDS } from './constants/colorCards';
 import { EASY_SHAPES, HARD_SHAPES, ShapeName } from './constants/shapes';
 import { EASY_SIGHT_WORDS, HARD_SIGHT_WORDS, MEDIUM_SIGHT_WORDS } from './constants/sightWords';
@@ -8,7 +8,52 @@ export function getSubjectOption(subject: Subject): SubjectOption {
   return SUBJECT_OPTIONS.find((option) => option.subject === subject)!;
 }
 
+const ALL_HEBREW_LETTERS = [...HEBREW_BASIC_LETTERS, ...HEBREW_ENDING_LETTERS];
+
+// Letters with Nekudos: each button's nekudah, by deck.
+const NEKUDAH_BY_DECK = {
+  lettersNekudosKamatz: NEKUDAH_MARKS.kamatz,
+  lettersNekudosPasach: NEKUDAH_MARKS.pasach,
+  lettersNekudosSegol: NEKUDAH_MARKS.segol,
+  lettersNekudosChirik: NEKUDAH_MARKS.chirik,
+  lettersNekudosTzairai: NEKUDAH_MARKS.tzairai,
+  lettersNekudosCholam: NEKUDAH_MARKS.cholam,
+  lettersNekudosKubutz: NEKUDAH_MARKS.kubutz,
+  lettersNekudosShva: NEKUDAH_MARKS.shva,
+  lettersNekudosShuruk: NEKUDAH_MARKS.shuruk,
+  lettersNekudosChatafPasach: NEKUDAH_MARKS.chatafPasach,
+  lettersNekudosChatafSegol: NEKUDAH_MARKS.chatafSegol,
+  lettersNekudosChatafKamatz: NEKUDAH_MARKS.chatafKamatz,
+} as const;
+
+type LettersNekudosDeckType = keyof typeof NEKUDAH_BY_DECK;
+
+function isLettersNekudosDeck(deckType: DeckType): deckType is LettersNekudosDeckType {
+  return deckType in NEKUDAH_BY_DECK;
+}
+
+// One letter carrying a nekudah. A vowel mark sits between the letter and its
+// dagesh or shin dot (canonical order); shuruk's vav follows the whole letter.
+function applyNekudah(letter: string, nekudah: string): string {
+  if (nekudah === NEKUDAH_MARKS.shuruk) return letter + nekudah;
+  const [base, ...marks] = [...letter];
+  return base + nekudah + marks.join('');
+}
+
+// Every letter with the same nekudah, in the All letters order.
+function lettersWithNekudah(nekudah: string): string[] {
+  return ALL_HEBREW_LETTERS.map((letter) => applyNekudah(letter, nekudah));
+}
+
+// Every letter with a freshly random nekudah; callers keep the result for the round.
+function lettersWithRandomNekudos(): string[] {
+  const marks = Object.values(NEKUDAH_MARKS);
+  return ALL_HEBREW_LETTERS.map((letter) => applyNekudah(letter, marks[Math.floor(Math.random() * marks.length)]));
+}
+
 export function getCardsForDeck(deckType: DeckType): string[] {
+  if (deckType === 'lettersNekudosRandom') return lettersWithRandomNekudos();
+  if (isLettersNekudosDeck(deckType)) return lettersWithNekudah(NEKUDAH_BY_DECK[deckType]);
   switch (deckType) {
     case 'hebrewBasic':
       return HEBREW_BASIC_LETTERS;
