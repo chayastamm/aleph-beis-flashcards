@@ -1,21 +1,19 @@
-import { Image, ImageStyle, StyleProp, View, ViewStyle } from 'react-native';
-import Svg, { Circle, G, Line, Path, Polygon, Rect, Text as SvgText } from 'react-native-svg';
-import { COLOR_CARD_FILLS } from '../constants/colorCards';
+import { ImageStyle, StyleProp, View, ViewStyle } from 'react-native';
+import Svg, { Circle, G, Line, Path, Polygon, Rect } from 'react-native-svg';
 import { Subject } from '../constants/decks';
-import { COLORS, READER_FONT_FAMILY } from '../constants/theme';
-import { getStarPoints, getSubjectOption } from '../utils';
+import { HEBREW_GLYPHS, HebrewGlyphName } from '../constants/hebrewGlyphs';
+import { COLORS } from '../constants/theme';
+import { getStarPoints } from '../utils';
 
-// Same canvas as abc-logo.png and 123-logo.png, so all logos line up and scale alike.
+// Same canvas as the other menu logos, so all logos line up and scale alike.
 const LOGO_WIDTH = 872;
 const LOGO_HEIGHT = 734;
-const OUTLINE_WIDTH = 14;
 const SHADOW_COLOR = 'rgba(7, 59, 76, 0.22)';
 const SHADOW_OFFSET = { x: 7, y: 9 };
 
-// The picture for a subject: the saved logo image, or a logo drawn in code.
+// The picture for a subject. All five logos are drawn in code from baked Hebrew
+// glyph outlines, so they render identically on web and native with no font to load.
 export function SubjectLogo({ subject, style }: { subject: Subject; style?: StyleProp<ImageStyle> }) {
-  const { logo } = getSubjectOption(subject);
-  if (logo) return <Image source={logo} resizeMode="contain" style={style} />;
   return (
     <View style={style as StyleProp<ViewStyle>}>
       <DrawnLogo subject={subject} />
@@ -24,105 +22,152 @@ export function SubjectLogo({ subject, style }: { subject: Subject; style?: Styl
 }
 
 function DrawnLogo({ subject }: { subject: Subject }) {
-  if (subject === 'colors') return <PaletteLogo />;
-  if (subject === 'sightWords') return <IndexCardsLogo />;
-  return <ShapesLogo />;
+  if (subject === 'letters') return <LettersLogo />;
+  if (subject === 'numbers') return <NekudosLogo />;
+  if (subject === 'shapes') return <LettersWithNekudosLogo />;
+  if (subject === 'colors') return <ShortWordLogo />;
+  return <LongWordsLogo />;
 }
 
-// A circle, triangle, and square in the ABC logo's style: tilted, outlined, with a soft drop shadow and stars.
-function ShapesLogo() {
-  const outline = { stroke: COLORS.ink, strokeWidth: OUTLINE_WIDTH, strokeLinejoin: 'round' as const };
-  const shapes = (fills: { circle: string; triangle: string; square: string }, extraProps: object) => (
-    <>
-      <Circle cx={200} cy={400} r={150} fill={fills.circle} {...extraProps} />
-      <Polygon points="440,170 600,520 280,520" fill={fills.triangle} transform="rotate(4 440 400)" {...extraProps} />
+function LogoFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <Svg width="100%" height="100%" viewBox={`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`}>
+      <Polygon points={getStarPoints(136, 50, 46, 21)} fill={COLORS.green} />
+      <Polygon points={getStarPoints(757, 72, 38, 17)} fill={COLORS.red} />
+      <Polygon points={getStarPoints(422, 700, 33, 15)} fill={COLORS.blue} />
+      {children}
+    </Svg>
+  );
+}
+
+// One Hebrew letter drawn big and chunky like the old ABC logo: soft drop shadow,
+// thick ink outline, bright fill, slight tilt. (cx, cy) is where the glyph's
+// visual center lands on the canvas.
+function StickerGlyph({
+  name,
+  cx,
+  cy,
+  scale,
+  fill,
+  rotate = 0,
+}: {
+  name: HebrewGlyphName;
+  cx: number;
+  cy: number;
+  scale: number;
+  fill: string;
+  rotate?: number;
+}) {
+  const glyph = HEBREW_GLYPHS[name];
+  const glyphCenterX = (glyph.bounds[0] + glyph.bounds[2]) / 2;
+  const glyphCenterY = (glyph.bounds[1] + glyph.bounds[3]) / 2;
+  const place = `translate(${cx} ${cy}) rotate(${rotate}) scale(${scale} ${-scale}) translate(${-glyphCenterX} ${-glyphCenterY})`;
+  // Stroke width is in font units, so it scales with the glyph; this keeps the ink ring ~14px.
+  const outlineWidth = 28 / scale;
+  const outline = { strokeWidth: outlineWidth, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  return (
+    <G>
+      <G transform={`translate(${SHADOW_OFFSET.x} ${SHADOW_OFFSET.y})`}>
+        <Path d={glyph.d} transform={place} fill={SHADOW_COLOR} stroke={SHADOW_COLOR} {...outline} />
+      </G>
+      <Path d={glyph.d} transform={place} fill={COLORS.ink} stroke={COLORS.ink} {...outline} />
+      <Path d={glyph.d} transform={place} fill={fill} />
+    </G>
+  );
+}
+
+// Nekudos drawn as plain shapes, the way they appear under a letter: patach is a
+// bar, kamatz a bar with a stem, segol three dots, chirik one dot. Ink, round ends.
+function PatachMark({ cx, top, width, thickness }: { cx: number; top: number; width: number; thickness: number }) {
+  return <Rect x={cx - width / 2} y={top} width={width} height={thickness} rx={thickness / 2} fill={COLORS.ink} />;
+}
+
+function KamatzMark({
+  cx,
+  top,
+  width,
+  thickness,
+  stemHeight,
+}: {
+  cx: number;
+  top: number;
+  width: number;
+  thickness: number;
+  stemHeight: number;
+}) {
+  return (
+    <G>
+      <PatachMark cx={cx} top={top} width={width} thickness={thickness} />
       <Rect
-        x={560}
-        y={250}
-        width={280}
-        height={280}
-        rx={10}
-        fill={fills.square}
-        transform="rotate(-6 700 390)"
-        {...extraProps}
+        x={cx - thickness * 0.6}
+        y={top + thickness + thickness * 0.45}
+        width={thickness * 1.2}
+        height={stemHeight}
+        rx={thickness * 0.6}
+        fill={COLORS.ink}
       />
-    </>
-  );
-
-  return (
-    <Svg width="100%" height="100%" viewBox={`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`}>
-      <Polygon points={getStarPoints(136, 50, 46, 21)} fill={COLORS.green} />
-      <Polygon points={getStarPoints(757, 72, 38, 17)} fill={COLORS.red} />
-      <Polygon points={getStarPoints(422, 700, 33, 15)} fill={COLORS.blue} />
-      <G transform={`translate(${SHADOW_OFFSET.x} ${SHADOW_OFFSET.y})`}>
-        {shapes(
-          { circle: SHADOW_COLOR, triangle: SHADOW_COLOR, square: SHADOW_COLOR },
-          { stroke: SHADOW_COLOR, strokeWidth: OUTLINE_WIDTH, strokeLinejoin: 'round' },
-        )}
-      </G>
-      {shapes({ circle: COLORS.red, triangle: COLORS.yellow, square: COLORS.blue }, outline)}
-    </Svg>
+    </G>
   );
 }
 
-const PALETTE_FILL = '#F3D9A4';
-// Drawn around (0, 0), then moved to the middle of the logo and tilted slightly.
-const PALETTE_TRANSFORM = 'translate(436 390) rotate(-8)';
-// The board, with a thumb hole cut out (evenodd fill turns the second loop into a hole).
-const PALETTE_PATH = [
-  'M-300,-40 C-300,-200 -120,-230 40,-220 C220,-210 320,-120 320,10 C320,140 200,210 60,200',
-  'C-10,195 -20,150 -60,140 C-110,128 -150,190 -220,170 C-290,150 -300,60 -300,-40 Z',
-  'M-212,40 a42,34 0 1,0 84,0 a42,34 0 1,0 -84,0 Z',
-].join(' ');
-const PALETTE_PAINT_DOTS = [
-  { colorCard: 'red', x: -165, y: -90 },
-  { colorCard: 'yellow', x: -25, y: -145 },
-  { colorCard: 'green', x: 120, y: -135 },
-  { colorCard: 'blue', x: 225, y: -35 },
-  { colorCard: 'purple', x: 185, y: 95 },
-] as const;
-const PAINT_DOT_RADIUS = 48;
-
-// A painter's palette with dabs of paint, in the same outlined, shadowed style as the other logos.
-function PaletteLogo() {
+function SegolMark({ cx, top, r }: { cx: number; top: number; r: number }) {
   return (
-    <Svg width="100%" height="100%" viewBox={`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`}>
-      <Polygon points={getStarPoints(136, 50, 46, 21)} fill={COLORS.green} />
-      <Polygon points={getStarPoints(757, 72, 38, 17)} fill={COLORS.red} />
-      <Polygon points={getStarPoints(422, 700, 33, 15)} fill={COLORS.blue} />
-      <G transform={`translate(${SHADOW_OFFSET.x} ${SHADOW_OFFSET.y})`}>
-        <Path
-          d={PALETTE_PATH}
-          transform={PALETTE_TRANSFORM}
-          fillRule="evenodd"
-          fill={SHADOW_COLOR}
-          stroke={SHADOW_COLOR}
-          strokeWidth={OUTLINE_WIDTH}
-          strokeLinejoin="round"
-        />
-      </G>
-      <G transform={PALETTE_TRANSFORM}>
-        <Path
-          d={PALETTE_PATH}
-          fillRule="evenodd"
-          fill={PALETTE_FILL}
-          stroke={COLORS.ink}
-          strokeWidth={OUTLINE_WIDTH}
-          strokeLinejoin="round"
-        />
-        {PALETTE_PAINT_DOTS.map(({ colorCard, x, y }) => (
-          <Circle
-            key={colorCard}
-            cx={x}
-            cy={y}
-            r={PAINT_DOT_RADIUS}
-            fill={COLOR_CARD_FILLS[colorCard].color}
-            stroke={COLORS.ink}
-            strokeWidth={OUTLINE_WIDTH * 0.7}
-          />
-        ))}
-      </G>
-    </Svg>
+    <G fill={COLORS.ink}>
+      <Circle cx={cx - r * 2.1} cy={top + r} r={r} />
+      <Circle cx={cx + r * 2.1} cy={top + r} r={r} />
+      <Circle cx={cx} cy={top + r * 3.2} r={r} />
+    </G>
+  );
+}
+
+function ChirikMark({ cx, top, r }: { cx: number; top: number; r: number }) {
+  return <Circle cx={cx} cy={top + r} r={r} fill={COLORS.ink} />;
+}
+
+// Letters: aleph and beis in the old ABC logo's red/yellow.
+function LettersLogo() {
+  return (
+    <LogoFrame>
+      <StickerGlyph name="beis" cx={275} cy={405} scale={0.72} rotate={4} fill={COLORS.yellow} />
+      <StickerGlyph name="aleph" cx={585} cy={400} scale={0.72} rotate={-4} fill={COLORS.red} />
+    </LogoFrame>
+  );
+}
+
+// Nekudos: an aleph with a patach and an aleph with a kamatz, in the old 123 logo's spot.
+function NekudosLogo() {
+  return (
+    <LogoFrame>
+      <StickerGlyph name="aleph" cx={275} cy={395} scale={0.72} rotate={3} fill={COLORS.blue} />
+      <StickerGlyph name="aleph" cx={585} cy={395} scale={0.72} rotate={-3} fill={COLORS.red} />
+      <PatachMark cx={585} top={632} width={190} thickness={34} />
+      <KamatzMark cx={275} top={624} width={190} thickness={34} stemHeight={48} />
+    </LogoFrame>
+  );
+}
+
+// Letters with Nekudos: aleph with kamatz, beis with segol, gimel with chirik.
+function LettersWithNekudosLogo() {
+  return (
+    <LogoFrame>
+      <StickerGlyph name="gimel" cx={222} cy={380} scale={0.47} rotate={-3} fill={COLORS.blue} />
+      <StickerGlyph name="beis" cx={436} cy={385} scale={0.47} rotate={3} fill={COLORS.yellow} />
+      <StickerGlyph name="aleph" cx={650} cy={380} scale={0.47} rotate={-4} fill={COLORS.red} />
+      <KamatzMark cx={650} top={550} width={130} thickness={28} stemHeight={44} />
+      <SegolMark cx={436} top={550} r={15} />
+      <ChirikMark cx={222} top={550} r={15} />
+    </LogoFrame>
+  );
+}
+
+// Short Words: "אָב" (av), aleph with kamatz then beis, in green/blue.
+function ShortWordLogo() {
+  return (
+    <LogoFrame>
+      <StickerGlyph name="beis" cx={272} cy={400} scale={0.66} rotate={3} fill={COLORS.blue} />
+      <StickerGlyph name="aleph" cx={590} cy={395} scale={0.66} rotate={-3} fill={COLORS.green} />
+      <KamatzMark cx={590} top={612} width={170} thickness={30} stemHeight={46} />
+    </LogoFrame>
   );
 }
 
@@ -137,15 +182,22 @@ const INDEX_CARD_STACK = [
 ];
 const INDEX_CARD_HEADER_LINE_Y = 70;
 const INDEX_CARD_HEADER_LINE_COLOR = '#E53935';
+const INDEX_CARD_OUTLINE_WIDTH = 14;
 
 // One index card drawn around (0, 0), moved and turned into place in the stack.
 function getIndexCardTransform(rotationDegrees: number, offset: { x: number; y: number }): string {
   return `translate(${INDEX_CARD_CENTER.x + offset.x} ${INDEX_CARD_CENTER.y + offset.y}) rotate(${rotationDegrees})`;
 }
 
-// A fanned stack of index cards with "the" on the top one, in the same outlined, shadowed style as the other logos.
-function IndexCardsLogo() {
-  const outline = { stroke: COLORS.ink, strokeWidth: OUTLINE_WIDTH, strokeLinejoin: 'round' as const };
+// The Hebrew word on the top card, right to left.
+const WORD_GLYPHS: HebrewGlyphName[] = ['shin', 'lamed', 'vav', 'finalMem'];
+const WORD_SCALE = 0.16;
+const WORD_BASELINE_Y = 78;
+const WORD_SPACING = 6;
+
+// Long Words: a fanned stack of index cards with "שלום" on the top one.
+function LongWordsLogo() {
+  const outline = { stroke: COLORS.ink, strokeWidth: INDEX_CARD_OUTLINE_WIDTH, strokeLinejoin: 'round' as const };
   const cardRect = {
     x: -INDEX_CARD_WIDTH / 2,
     y: -INDEX_CARD_HEIGHT / 2,
@@ -155,11 +207,20 @@ function IndexCardsLogo() {
   };
   const topCard = INDEX_CARD_STACK[INDEX_CARD_STACK.length - 1];
 
+  // Lay the word out right to left from its right edge so it stays centered on the card.
+  const glyphWidths = WORD_GLYPHS.map((name) => HEBREW_GLYPHS[name].advance * WORD_SCALE);
+  const wordWidth = glyphWidths.reduce((sum, width) => sum + width, 0) + WORD_SPACING * (WORD_GLYPHS.length - 1);
+  const wordOrigins: number[] = [];
+  let cursor = wordWidth / 2;
+  glyphWidths.forEach((width, index) => {
+    cursor -= width;
+    wordOrigins.push(cursor);
+    cursor -= WORD_SPACING;
+    void index;
+  });
+
   return (
-    <Svg width="100%" height="100%" viewBox={`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`}>
-      <Polygon points={getStarPoints(136, 50, 46, 21)} fill={COLORS.green} />
-      <Polygon points={getStarPoints(757, 72, 38, 17)} fill={COLORS.red} />
-      <Polygon points={getStarPoints(422, 700, 33, 15)} fill={COLORS.blue} />
+    <LogoFrame>
       {INDEX_CARD_STACK.map(({ fill, rotationDegrees, offset }) => (
         <G key={fill}>
           <G transform={`translate(${SHADOW_OFFSET.x} ${SHADOW_OFFSET.y})`}>
@@ -174,25 +235,22 @@ function IndexCardsLogo() {
       ))}
       <G transform={getIndexCardTransform(topCard.rotationDegrees, topCard.offset)}>
         <Line
-          x1={-INDEX_CARD_WIDTH / 2 + OUTLINE_WIDTH}
+          x1={-INDEX_CARD_WIDTH / 2 + INDEX_CARD_OUTLINE_WIDTH}
           y1={-INDEX_CARD_HEIGHT / 2 + INDEX_CARD_HEADER_LINE_Y}
-          x2={INDEX_CARD_WIDTH / 2 - OUTLINE_WIDTH}
+          x2={INDEX_CARD_WIDTH / 2 - INDEX_CARD_OUTLINE_WIDTH}
           y2={-INDEX_CARD_HEIGHT / 2 + INDEX_CARD_HEADER_LINE_Y}
           stroke={INDEX_CARD_HEADER_LINE_COLOR}
           strokeWidth={6}
         />
-        <SvgText
-          x={0}
-          y={78}
-          textAnchor="middle"
-          fontFamily={READER_FONT_FAMILY}
-          fontWeight="bold"
-          fontSize={190}
-          fill={COLORS.ink}
-        >
-          the
-        </SvgText>
+        {WORD_GLYPHS.map((name, index) => (
+          <Path
+            key={name}
+            d={HEBREW_GLYPHS[name].d}
+            transform={`translate(${wordOrigins[index]} ${WORD_BASELINE_Y}) scale(${WORD_SCALE} ${-WORD_SCALE})`}
+            fill={COLORS.ink}
+          />
+        ))}
       </G>
-    </Svg>
+    </LogoFrame>
   );
 }

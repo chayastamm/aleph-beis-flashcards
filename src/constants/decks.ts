@@ -35,7 +35,8 @@ export type SubjectOption = {
   menuLabel: string;
   // Plural noun used in on-screen text, e.g. "You did all 26 letters!".
   cardNoun: string;
-  // Null when the logo is drawn in code instead (see SubjectLogo).
+  // Null when the logo is drawn in code instead (see SubjectLogo). All five
+  // subjects use drawn logos now; the field stays for saved image logos.
   logo: ImageSourcePropType | null;
   deckOptions: DeckOption[];
   // Decks with a toggle on the card that shows and hides its name.
@@ -50,7 +51,7 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     subject: 'letters',
     menuLabel: 'Letters',
     cardNoun: 'letters',
-    logo: require('../../assets/abc-logo.png'),
+    logo: null,
     deckOptions: [
       {
         deckType: 'upper',
@@ -79,7 +80,7 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     subject: 'numbers',
     menuLabel: 'Nekudos',
     cardNoun: 'numbers',
-    logo: require('../../assets/123-logo.png'),
+    logo: null,
     deckOptions: [
       {
         deckType: 'numbers1to10',
