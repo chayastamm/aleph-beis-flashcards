@@ -77,7 +77,7 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
   },
   {
     subject: 'numbers',
-    menuLabel: 'Numbers',
+    menuLabel: 'Nekudos',
     cardNoun: 'numbers',
     logo: require('../../assets/123-logo.png'),
     deckOptions: [
@@ -103,7 +103,7 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
   },
   {
     subject: 'shapes',
-    menuLabel: 'Shapes',
+    menuLabel: 'Letters with Nekudos',
     cardNoun: 'shapes',
     logo: null,
     deckOptions: [
@@ -114,7 +114,7 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
   },
   {
     subject: 'colors',
-    menuLabel: 'Colors',
+    menuLabel: 'Short Words',
     cardNoun: 'colors',
     logo: null,
     deckOptions: [
@@ -124,7 +124,7 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
   },
   {
     subject: 'sightWords',
-    menuLabel: 'Sight Words',
+    menuLabel: 'Long Words',
     cardNoun: 'words',
     logo: null,
     deckOptions: [
