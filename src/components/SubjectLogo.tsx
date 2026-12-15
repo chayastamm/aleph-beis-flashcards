@@ -155,16 +155,16 @@ function LettersLogo() {
 }
 
 // Nekudos: just the nekudos themselves, no letters - a kamatz and a patach drawn
-// as stickers in the old 123 logo's blue/red.
+// as stickers in the old 123 logo's blue/red, staggered so they read as two marks.
 function NekudosLogo() {
   return (
     <LogoFrame>
-      <NekudahSticker cx={290} cy={395} rotate={3} fill={COLORS.blue}>
-        <Rect x={-150} y={-80} width={300} height={62} rx={31} />
-        <Rect x={-37} y={10} width={74} height={92} rx={37} />
+      <NekudahSticker cx={285} cy={378} rotate={4} fill={COLORS.blue}>
+        <Rect x={-120} y={-70} width={240} height={56} rx={28} />
+        <Rect x={-28} y={6} width={56} height={84} rx={28} />
       </NekudahSticker>
-      <NekudahSticker cx={590} cy={395} rotate={-3} fill={COLORS.red}>
-        <Rect x={-150} y={-31} width={300} height={62} rx={31} />
+      <NekudahSticker cx={600} cy={412} rotate={-4} fill={COLORS.red}>
+        <Rect x={-120} y={-28} width={240} height={56} rx={28} />
       </NekudahSticker>
     </LogoFrame>
   );
