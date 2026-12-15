@@ -1,4 +1,4 @@
-import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, HEBREW_BASIC_LETTERS, HEBREW_ENDING_LETTERS } from './constants/decks';
+import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, HEBREW_BASIC_LETTERS, HEBREW_ENDING_LETTERS, NEKUDOS_EASY, NEKUDOS_HARD } from './constants/decks';
 import { COLOR_CARD_FILLS, ColorCardName, OTHER_COLOR_CARDS, BASIC_COLOR_CARDS } from './constants/colorCards';
 import { EASY_SHAPES, HARD_SHAPES, ShapeName } from './constants/shapes';
 import { EASY_SIGHT_WORDS, HARD_SIGHT_WORDS, MEDIUM_SIGHT_WORDS } from './constants/sightWords';
@@ -6,11 +6,6 @@ import { CARD_COLORS, COLORS, FLASHCARD_FONT_FAMILY, READER_FONT_FAMILY } from '
 
 export function getSubjectOption(subject: Subject): SubjectOption {
   return SUBJECT_OPTIONS.find((option) => option.subject === subject)!;
-}
-
-// Whole numbers from first to last, inclusive, as card labels.
-function numberCards(first: number, last: number): string[] {
-  return Array.from({ length: last - first + 1 }, (_, index) => String(first + index));
 }
 
 export function getCardsForDeck(deckType: DeckType): string[] {
@@ -21,12 +16,12 @@ export function getCardsForDeck(deckType: DeckType): string[] {
       return HEBREW_ENDING_LETTERS;
     case 'hebrewAll':
       return [...HEBREW_BASIC_LETTERS, ...HEBREW_ENDING_LETTERS];
-    case 'numbers1to10':
-      return numberCards(1, 10);
-    case 'numbers11to20':
-      return numberCards(11, 20);
-    case 'numbers1to20':
-      return numberCards(1, 20);
+    case 'nekudosEasy':
+      return NEKUDOS_EASY;
+    case 'nekudosHard':
+      return NEKUDOS_HARD;
+    case 'nekudosAll':
+      return [...NEKUDOS_EASY, ...NEKUDOS_HARD];
     case 'shapesEasy':
       return EASY_SHAPES;
     case 'shapesHard':

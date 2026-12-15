@@ -6,6 +6,12 @@ export const HEBREW_BASIC_LETTERS =
   'א בּ ב ג ד ה ו ז ח ט י כּ כ ל מ נ ס ע פּ פ צ ק ר שׁ שׂ תּ ת'.split(' ');
 export const HEBREW_ENDING_LETTERS = 'ךּ ך ם ן ףּ ף ץ'.split(' ');
 
+// Nekudos shown on an aleph, the way vowel charts present them. Keep each mark
+// attached to its letter. Easy is Chaya's five; hard is the other seven of the
+// twelve main nekudos (shva, cholam, kubutz, shuruk, and the three chatafs).
+export const NEKUDOS_EASY = 'אָ אַ אֶ אִ אֵ'.split(' ');
+export const NEKUDOS_HARD = 'אֹ אֻ אְ אוּ אֲ אֱ אֳ'.split(' ');
+
 // What the flashcards teach, picked from the home-screen menu.
 export type Subject = 'letters' | 'numbers' | 'shapes' | 'colors' | 'sightWords';
 
@@ -13,9 +19,9 @@ export type DeckType =
   | 'hebrewBasic'
   | 'hebrewEnding'
   | 'hebrewAll'
-  | 'numbers1to10'
-  | 'numbers11to20'
-  | 'numbers1to20'
+  | 'nekudosEasy'
+  | 'nekudosHard'
+  | 'nekudosAll'
   | 'shapesEasy'
   | 'shapesHard'
   | 'colorsBasic'
@@ -45,9 +51,6 @@ export type SubjectOption = {
   // Decks with a toggle on the card that shows and hides its name.
   answerToggleDeckTypes?: DeckType[];
 };
-
-// Non-breaking spaces around the dash keep each range on one line.
-const rangeLabel = (first: number, last: number) => `${first}\u00A0-\u00A0${last}`;
 
 export const SUBJECT_OPTIONS: SubjectOption[] = [
   {
@@ -82,25 +85,28 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
   {
     subject: 'numbers',
     menuLabel: 'Nekudos',
-    cardNoun: 'numbers',
+    cardNoun: 'nekudos',
     logo: null,
     deckOptions: [
       {
-        deckType: 'numbers1to10',
-        label: rangeLabel(1, 10),
-        accessibilityLabel: 'Numbers 1 to 10',
+        deckType: 'nekudosEasy',
+        label: 'אָאַ',
+        caption: 'Easy',
+        accessibilityLabel: 'Easy Nekudos',
         color: COLORS.red,
       },
       {
-        deckType: 'numbers11to20',
-        label: rangeLabel(11, 20),
-        accessibilityLabel: 'Numbers 11 to 20',
+        deckType: 'nekudosHard',
+        label: 'אְאֹ',
+        caption: 'Hard',
+        accessibilityLabel: 'Hard Nekudos',
         color: COLORS.blue,
       },
       {
-        deckType: 'numbers1to20',
-        label: rangeLabel(1, 20),
-        accessibilityLabel: 'Numbers 1 to 20',
+        deckType: 'nekudosAll',
+        label: 'אָ-אֳ',
+        caption: 'All',
+        accessibilityLabel: 'All Nekudos',
         color: COLORS.yellow,
       },
     ],
