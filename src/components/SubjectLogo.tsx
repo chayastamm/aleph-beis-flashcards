@@ -1,5 +1,5 @@
 import { ImageStyle, StyleProp, View, ViewStyle } from 'react-native';
-import Svg, { Circle, G, Line, Path, Polygon, Rect } from 'react-native-svg';
+import Svg, { Circle, G, Path, Polygon, Rect } from 'react-native-svg';
 import { Subject } from '../constants/decks';
 import { HEBREW_GLYPHS, HebrewGlyphName } from '../constants/hebrewGlyphs';
 import { COLORS } from '../constants/theme';
@@ -76,8 +76,38 @@ function StickerGlyph({
   );
 }
 
+// A nekudah drawn big as its own sticker, in the same style as the letter
+// stickers: soft shadow, ink ring, bright fill, slight tilt. The shapes are
+// built around (0, 0), so stroke widths are plain canvas pixels.
+function NekudahSticker({
+  cx,
+  cy,
+  rotate = 0,
+  fill,
+  children,
+}: {
+  cx: number;
+  cy: number;
+  rotate?: number;
+  fill: string;
+  children: React.ReactNode;
+}) {
+  const outline = { strokeWidth: 26, strokeLinejoin: 'round' as const };
+  return (
+    <G transform={`translate(${cx} ${cy}) rotate(${rotate})`}>
+      <G transform={`translate(${SHADOW_OFFSET.x} ${SHADOW_OFFSET.y})`} fill={SHADOW_COLOR} stroke={SHADOW_COLOR} {...outline}>
+        {children}
+      </G>
+      <G fill={COLORS.ink} stroke={COLORS.ink} {...outline}>
+        {children}
+      </G>
+      <G fill={fill}>{children}</G>
+    </G>
+  );
+}
+
 // Nekudos drawn as plain shapes, the way they appear under a letter: patach is a
-// bar, kamatz a bar with a stem, segol three dots, chirik one dot. Ink, round ends.
+// bar, kamatz a bar with a stem, chirik one dot. Ink, round ends.
 function PatachMark({ cx, top, width, thickness }: { cx: number; top: number; width: number; thickness: number }) {
   return <Rect x={cx - width / 2} y={top} width={width} height={thickness} rx={thickness / 2} fill={COLORS.ink} />;
 }
@@ -110,16 +140,6 @@ function KamatzMark({
   );
 }
 
-function SegolMark({ cx, top, r }: { cx: number; top: number; r: number }) {
-  return (
-    <G fill={COLORS.ink}>
-      <Circle cx={cx - r * 2.1} cy={top + r} r={r} />
-      <Circle cx={cx + r * 2.1} cy={top + r} r={r} />
-      <Circle cx={cx} cy={top + r * 3.2} r={r} />
-    </G>
-  );
-}
-
 function ChirikMark({ cx, top, r }: { cx: number; top: number; r: number }) {
   return <Circle cx={cx} cy={top + r} r={r} fill={COLORS.ink} />;
 }
@@ -134,28 +154,28 @@ function LettersLogo() {
   );
 }
 
-// Nekudos: an aleph with a patach and an aleph with a kamatz, in the old 123 logo's spot.
+// Nekudos: just the nekudos themselves, no letters - a kamatz and a patach drawn
+// as stickers in the old 123 logo's blue/red.
 function NekudosLogo() {
   return (
     <LogoFrame>
-      <StickerGlyph name="aleph" cx={275} cy={395} scale={0.72} rotate={3} fill={COLORS.blue} />
-      <StickerGlyph name="aleph" cx={585} cy={395} scale={0.72} rotate={-3} fill={COLORS.red} />
-      <PatachMark cx={585} top={632} width={190} thickness={34} />
-      <KamatzMark cx={275} top={624} width={190} thickness={34} stemHeight={48} />
+      <NekudahSticker cx={290} cy={395} rotate={3} fill={COLORS.blue}>
+        <Rect x={-150} y={-80} width={300} height={62} rx={31} />
+        <Rect x={-37} y={10} width={74} height={92} rx={37} />
+      </NekudahSticker>
+      <NekudahSticker cx={590} cy={395} rotate={-3} fill={COLORS.red}>
+        <Rect x={-150} y={-31} width={300} height={62} rx={31} />
+      </NekudahSticker>
     </LogoFrame>
   );
 }
 
-// Letters with Nekudos: aleph with kamatz, beis with segol, gimel with chirik.
+// Letters with Nekudos: a single aleph with a kamatz.
 function LettersWithNekudosLogo() {
   return (
     <LogoFrame>
-      <StickerGlyph name="gimel" cx={222} cy={380} scale={0.47} rotate={-3} fill={COLORS.blue} />
-      <StickerGlyph name="beis" cx={436} cy={385} scale={0.47} rotate={3} fill={COLORS.yellow} />
-      <StickerGlyph name="aleph" cx={650} cy={380} scale={0.47} rotate={-4} fill={COLORS.red} />
-      <KamatzMark cx={650} top={550} width={130} thickness={28} stemHeight={44} />
-      <SegolMark cx={436} top={550} r={15} />
-      <ChirikMark cx={222} top={550} r={15} />
+      <StickerGlyph name="aleph" cx={436} cy={350} scale={0.72} rotate={-3} fill={COLORS.yellow} />
+      <KamatzMark cx={436} top={570} width={190} thickness={34} stemHeight={44} />
     </LogoFrame>
   );
 }
@@ -171,86 +191,17 @@ function ShortWordLogo() {
   );
 }
 
-const INDEX_CARD_WIDTH = 480;
-const INDEX_CARD_HEIGHT = 310;
-const INDEX_CARD_CENTER = { x: 436, y: 380 };
-// Back to front: two colored cards fanned out behind a white one.
-const INDEX_CARD_STACK = [
-  { fill: COLORS.blue, rotationDegrees: -12, offset: { x: -24, y: 24 } },
-  { fill: COLORS.yellow, rotationDegrees: 8, offset: { x: 26, y: 12 } },
-  { fill: COLORS.white, rotationDegrees: -3, offset: { x: 0, y: -6 } },
-];
-const INDEX_CARD_HEADER_LINE_Y = 70;
-const INDEX_CARD_HEADER_LINE_COLOR = '#E53935';
-const INDEX_CARD_OUTLINE_WIDTH = 14;
-
-// One index card drawn around (0, 0), moved and turned into place in the stack.
-function getIndexCardTransform(rotationDegrees: number, offset: { x: number; y: number }): string {
-  return `translate(${INDEX_CARD_CENTER.x + offset.x} ${INDEX_CARD_CENTER.y + offset.y}) rotate(${rotationDegrees})`;
-}
-
-// The Hebrew word on the top card, right to left.
-const WORD_GLYPHS: HebrewGlyphName[] = ['shin', 'lamed', 'vav', 'finalMem'];
-const WORD_SCALE = 0.16;
-const WORD_BASELINE_Y = 78;
-const WORD_SPACING = 6;
-
-// Long Words: a fanned stack of index cards with "שלום" on the top one.
+// Long Words: drawn just like Short Words, only longer - "שָׁלוֹם" (shalom),
+// shin with kamatz through final mem, in the same green/blue, nothing else.
 function LongWordsLogo() {
-  const outline = { stroke: COLORS.ink, strokeWidth: INDEX_CARD_OUTLINE_WIDTH, strokeLinejoin: 'round' as const };
-  const cardRect = {
-    x: -INDEX_CARD_WIDTH / 2,
-    y: -INDEX_CARD_HEIGHT / 2,
-    width: INDEX_CARD_WIDTH,
-    height: INDEX_CARD_HEIGHT,
-    rx: 18,
-  };
-  const topCard = INDEX_CARD_STACK[INDEX_CARD_STACK.length - 1];
-
-  // Lay the word out right to left from its right edge so it stays centered on the card.
-  const glyphWidths = WORD_GLYPHS.map((name) => HEBREW_GLYPHS[name].advance * WORD_SCALE);
-  const wordWidth = glyphWidths.reduce((sum, width) => sum + width, 0) + WORD_SPACING * (WORD_GLYPHS.length - 1);
-  const wordOrigins: number[] = [];
-  let cursor = wordWidth / 2;
-  glyphWidths.forEach((width, index) => {
-    cursor -= width;
-    wordOrigins.push(cursor);
-    cursor -= WORD_SPACING;
-    void index;
-  });
-
   return (
     <LogoFrame>
-      {INDEX_CARD_STACK.map(({ fill, rotationDegrees, offset }) => (
-        <G key={fill}>
-          <G transform={`translate(${SHADOW_OFFSET.x} ${SHADOW_OFFSET.y})`}>
-            <G transform={getIndexCardTransform(rotationDegrees, offset)}>
-              <Rect {...cardRect} fill={SHADOW_COLOR} />
-            </G>
-          </G>
-          <G transform={getIndexCardTransform(rotationDegrees, offset)}>
-            <Rect {...cardRect} fill={fill} {...outline} />
-          </G>
-        </G>
-      ))}
-      <G transform={getIndexCardTransform(topCard.rotationDegrees, topCard.offset)}>
-        <Line
-          x1={-INDEX_CARD_WIDTH / 2 + INDEX_CARD_OUTLINE_WIDTH}
-          y1={-INDEX_CARD_HEIGHT / 2 + INDEX_CARD_HEADER_LINE_Y}
-          x2={INDEX_CARD_WIDTH / 2 - INDEX_CARD_OUTLINE_WIDTH}
-          y2={-INDEX_CARD_HEIGHT / 2 + INDEX_CARD_HEADER_LINE_Y}
-          stroke={INDEX_CARD_HEADER_LINE_COLOR}
-          strokeWidth={6}
-        />
-        {WORD_GLYPHS.map((name, index) => (
-          <Path
-            key={name}
-            d={HEBREW_GLYPHS[name].d}
-            transform={`translate(${wordOrigins[index]} ${WORD_BASELINE_Y}) scale(${WORD_SCALE} ${-WORD_SCALE})`}
-            fill={COLORS.ink}
-          />
-        ))}
-      </G>
+      <StickerGlyph name="shin" cx={709} cy={400} scale={0.43} rotate={-3} fill={COLORS.green} />
+      <StickerGlyph name="lamed" cx={485} cy={400} scale={0.43} rotate={3} fill={COLORS.blue} />
+      <StickerGlyph name="vav" cx={336} cy={400} scale={0.43} rotate={-3} fill={COLORS.green} />
+      <StickerGlyph name="finalMem" cx={162} cy={400} scale={0.43} rotate={3} fill={COLORS.blue} />
+      <KamatzMark cx={709} top={560} width={170} thickness={30} stemHeight={44} />
+      <ChirikMark cx={320} top={245} r={17} />
     </LogoFrame>
   );
 }
