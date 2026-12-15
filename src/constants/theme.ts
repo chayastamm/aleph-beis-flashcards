@@ -17,8 +17,5 @@ export const CARD_COLORS = [COLORS.red, COLORS.yellow, COLORS.green, COLORS.blue
 // Andika is designed for early readers: distinct I/l and the a/g shapes kids learn to write.
 export const READER_FONT_FAMILY = 'Andika_700Bold';
 
-// Basic Hebrew text uses Secular One, the typeface the menu icons are drawn from.
-export const HEBREW_FONT_FAMILY = 'SecularOne_400Regular';
-
-// Arimo has lighter strokes and a straight descender on final tzadik (ץ).
-export const HEBREW_ENDING_FONT_FAMILY = 'Arimo_400Regular';
+// All flashcard text uses Arimo, including Hebrew vowel points and final forms.
+export const FLASHCARD_FONT_FAMILY = 'Arimo_400Regular';

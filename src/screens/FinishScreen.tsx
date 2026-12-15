@@ -8,7 +8,7 @@ import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { finishScreenStyles } from '../styles/finishScreen.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
-import { formatElapsedDuration, getCardDisplayName, getReaderFontFamily, getTextColorOn } from '../utils';
+import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getTextColorOn, hasHebrewText } from '../utils';
 
 export function FinishScreen({
   cardNoun,
@@ -41,6 +41,7 @@ export function FinishScreen({
   onHome: () => void;
 }) {
   const roundCardCount = roundCards.length;
+  const isHebrewDeck = deckCards.some(hasHebrewText);
   const hasMissedCards = missedCards !== null && missedCards.length > 0;
   // Under half right gets a gentler cheer.
   const isLowScore = missedCards !== null && missedCards.length > roundCardCount / 2;
@@ -84,8 +85,8 @@ export function FinishScreen({
         )}
         {hasMissedCards && (
           <>
-            <View style={finishScreenStyles.cardResults}>
-              {deckCards.filter((card) => !skippedCards.includes(card)).map((card) => {
+            <View style={[finishScreenStyles.cardResults, isHebrewDeck && finishScreenStyles.cardResultsRtl]}>
+              {getCompletionCards(deckCards, skippedCards).map((card) => {
                 const isMissed = missedCards.includes(card);
                 const chipTextColor = getTextColorOn(isMissed ? COLORS.red : COLORS.green);
                 return (
@@ -100,7 +101,7 @@ export function FinishScreen({
                     <Text
                       style={[
                         finishScreenStyles.cardResultText,
-                        { color: chipTextColor, fontFamily: getReaderFontFamily(getCardDisplayName(card)) },
+                        { color: chipTextColor },
                       ]}
                     >
                       {getCardDisplayName(card)}

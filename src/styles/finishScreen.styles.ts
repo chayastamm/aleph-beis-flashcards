@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, READER_FONT_FAMILY } from '../constants/theme';
+import { COLORS, FLASHCARD_FONT_FAMILY } from '../constants/theme';
 
 export const finishScreenStyles = StyleSheet.create({
   scrollContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
@@ -18,6 +18,7 @@ export const finishScreenStyles = StyleSheet.create({
     maxWidth: 460,
     marginTop: 24,
   },
+  cardResultsRtl: { direction: 'rtl', justifyContent: 'flex-start', width: '100%' },
   cardResultChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -28,7 +29,7 @@ export const finishScreenStyles = StyleSheet.create({
   },
   correctChip: { backgroundColor: COLORS.green },
   missedChip: { backgroundColor: COLORS.red },
-  cardResultText: { fontSize: 22, fontFamily: READER_FONT_FAMILY },
+  cardResultText: { fontSize: 22, fontFamily: FLASHCARD_FONT_FAMILY },
 
   practiceMissedButton: {
     flexDirection: 'row',

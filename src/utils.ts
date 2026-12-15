@@ -2,7 +2,7 @@ import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, HEBREW_BASIC_LETTERS
 import { COLOR_CARD_FILLS, ColorCardName, OTHER_COLOR_CARDS, BASIC_COLOR_CARDS } from './constants/colorCards';
 import { EASY_SHAPES, HARD_SHAPES, ShapeName } from './constants/shapes';
 import { EASY_SIGHT_WORDS, HARD_SIGHT_WORDS, MEDIUM_SIGHT_WORDS } from './constants/sightWords';
-import { CARD_COLORS, COLORS, HEBREW_ENDING_FONT_FAMILY, HEBREW_FONT_FAMILY, READER_FONT_FAMILY } from './constants/theme';
+import { CARD_COLORS, COLORS, FLASHCARD_FONT_FAMILY, READER_FONT_FAMILY } from './constants/theme';
 
 export function getSubjectOption(subject: Subject): SubjectOption {
   return SUBJECT_OPTIONS.find((option) => option.subject === subject)!;
@@ -56,10 +56,28 @@ export function isColorCard(card: string): card is ColorCardName {
   return Object.hasOwn(COLOR_CARD_FILLS, card);
 }
 
-// Andika has no Hebrew glyphs. Use a lighter face for ending forms, including the picker sample.
+export function hasHebrewText(text: string): boolean {
+  return /\p{Script=Hebrew}/u.test(text);
+}
+
+// Andika has no Hebrew glyphs. Use the flashcard typeface for Hebrew picker samples, too.
 export function getReaderFontFamily(text: string): string {
-  if (/^[ךםןףץ\u05BC]+$/.test(text)) return HEBREW_ENDING_FONT_FAMILY;
-  return /[\u0590-\u05FF]/.test(text) ? HEBREW_FONT_FAMILY : READER_FONT_FAMILY;
+  return hasHebrewText(text) ? FLASHCARD_FONT_FAMILY : READER_FONT_FAMILY;
+}
+
+// The All deck's results put ending forms next to their base letters.
+const FINAL_FORMS_BY_BASE: Readonly<Record<string, readonly string[]>> = {
+  כ: ['ךּ', 'ך'], מ: ['ם'], נ: ['ן'], פ: ['ףּ', 'ף'], צ: ['ץ'],
+};
+const HEBREW_COMPLETION_ORDER = HEBREW_BASIC_LETTERS.flatMap((card) => [
+  card, ...(FINAL_FORMS_BY_BASE[card] ?? []),
+]);
+
+export function getCompletionCards(deckCards: string[], skippedCards: string[]): string[] {
+  const shown = deckCards.filter((card) => !skippedCards.includes(card));
+  return shown.every((card) => HEBREW_COMPLETION_ORDER.includes(card))
+    ? HEBREW_COMPLETION_ORDER.filter((card) => shown.includes(card))
+    : shown;
 }
 
 // The name shown for a card in labels and results, e.g. "Circle" or "Purple"; letters and numbers show as-is.

@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, READER_FONT_FAMILY } from '../constants/theme';
+import { COLORS, FLASHCARD_FONT_FAMILY } from '../constants/theme';
 import { MENU_ICON_CLEARANCE } from './subjectMenu.styles';
 
 export const playScreenStyles = StyleSheet.create({
@@ -57,9 +57,9 @@ export const playScreenStyles = StyleSheet.create({
     borderWidth: 4,
     borderColor: COLORS.ink,
   },
-  cardText: { fontFamily: READER_FONT_FAMILY, includeFontPadding: false },
+  cardText: { fontFamily: FLASHCARD_FONT_FAMILY, includeFontPadding: false },
   // Pinned to the bottom of the card so the drawing above it doesn't move when the name appears.
-  revealedCardName: { position: 'absolute', bottom: 16, fontFamily: READER_FONT_FAMILY },
+  revealedCardName: { position: 'absolute', bottom: 16, fontFamily: FLASHCARD_FONT_FAMILY },
   answerToggle: {
     position: 'absolute',
     top: 12,
