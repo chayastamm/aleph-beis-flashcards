@@ -16,6 +16,7 @@ import {
   getCardDisplayName,
   getCardSize,
   getCardTextSize,
+  getReaderFontFamily,
   getTextColorOn,
   isColorCard,
   isShapeCard,
@@ -175,7 +176,11 @@ export function PlayScreen({
             <Text
               style={[
                 playScreenStyles.cardText,
-                { color: cardTextColor, ...getCardTextSize(currentCard, cardSize.width) },
+                {
+                  color: cardTextColor,
+                  fontFamily: getReaderFontFamily(currentCard),
+                  ...getCardTextSize(currentCard, cardSize.width),
+                },
               ]}
             >
               {currentCard}
@@ -185,7 +190,11 @@ export function PlayScreen({
             <Text
               style={[
                 playScreenStyles.revealedCardName,
-                { color: cardTextColor, fontSize: cardSize.width * REVEALED_NAME_SIZE_TO_CARD_WIDTH },
+                {
+                  color: cardTextColor,
+                  fontFamily: getReaderFontFamily(getCardDisplayName(currentCard)),
+                  fontSize: cardSize.width * REVEALED_NAME_SIZE_TO_CARD_WIDTH,
+                },
               ]}
             >
               {getCardDisplayName(currentCard)}

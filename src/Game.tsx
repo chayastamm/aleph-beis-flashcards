@@ -22,7 +22,7 @@ export function Game() {
   const safeAreaInsets = useSafeAreaInsets();
   const [currentScreen, setCurrentScreen] = useState<ScreenName>('start');
   const [subject, setSubject] = useState<Subject>('letters');
-  const [deckType, setDeckType] = useState<DeckType>('upper');
+  const [deckType, setDeckType] = useState<DeckType>('hebrewBasic');
   const [remainingCards, setRemainingCards] = useState<string[]>([]);
   // All options are off each time the app opens; they aren't persisted.
   const [isTimedModeEnabled, setIsTimedModeEnabled] = useState(false);

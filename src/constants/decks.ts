@@ -1,15 +1,17 @@
 import { ImageSourcePropType } from 'react-native';
 import { COLORS } from './theme';
 
-export const UPPERCASE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+// The 22 Hebrew letters in aleph-beis order, then the five ending (sofit) forms.
+export const HEBREW_BASIC_LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+export const HEBREW_ENDING_LETTERS = 'ךםןףץ'.split('');
 
 // What the flashcards teach, picked from the home-screen menu.
 export type Subject = 'letters' | 'numbers' | 'shapes' | 'colors' | 'sightWords';
 
 export type DeckType =
-  | 'upper'
-  | 'lower'
-  | 'mixed'
+  | 'hebrewBasic'
+  | 'hebrewEnding'
+  | 'hebrewAll'
   | 'numbers1to10'
   | 'numbers11to20'
   | 'numbers1to20'
@@ -54,24 +56,24 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     logo: null,
     deckOptions: [
       {
-        deckType: 'upper',
-        label: 'ABC',
-        caption: 'Uppercase Letters',
-        accessibilityLabel: 'Uppercase Letters',
+        deckType: 'hebrewBasic',
+        label: 'אבג',
+        caption: 'Basic Letters',
+        accessibilityLabel: 'Basic Hebrew Letters',
         color: COLORS.red,
       },
       {
-        deckType: 'lower',
-        label: 'abc',
-        caption: 'Lowercase Letters',
-        accessibilityLabel: 'Lowercase Letters',
+        deckType: 'hebrewEnding',
+        label: 'ךםן',
+        caption: 'Ending Letters',
+        accessibilityLabel: 'Hebrew Ending Letters',
         color: COLORS.blue,
       },
       {
-        deckType: 'mixed',
-        label: 'Aa',
-        caption: 'Uppercase and Lowercase Letters',
-        accessibilityLabel: 'Uppercase and Lowercase Letters',
+        deckType: 'hebrewAll',
+        label: 'א-ת',
+        caption: 'All',
+        accessibilityLabel: 'All Hebrew Letters',
         color: COLORS.yellow,
       },
     ],

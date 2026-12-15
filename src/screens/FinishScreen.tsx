@@ -8,7 +8,7 @@ import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { finishScreenStyles } from '../styles/finishScreen.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
-import { formatElapsedDuration, getCardDisplayName, getTextColorOn } from '../utils';
+import { formatElapsedDuration, getCardDisplayName, getReaderFontFamily, getTextColorOn } from '../utils';
 
 export function FinishScreen({
   cardNoun,
@@ -97,7 +97,12 @@ export function FinishScreen({
                       isMissed ? finishScreenStyles.missedChip : finishScreenStyles.correctChip,
                     ]}
                   >
-                    <Text style={[finishScreenStyles.cardResultText, { color: chipTextColor }]}>
+                    <Text
+                      style={[
+                        finishScreenStyles.cardResultText,
+                        { color: chipTextColor, fontFamily: getReaderFontFamily(getCardDisplayName(card)) },
+                      ]}
+                    >
                       {getCardDisplayName(card)}
                     </Text>
                     <Ionicons name={isMissed ? 'close' : 'checkmark'} size={16} color={chipTextColor} />

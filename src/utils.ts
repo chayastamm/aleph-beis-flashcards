@@ -1,8 +1,8 @@
-import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, UPPERCASE_LETTERS } from './constants/decks';
+import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, HEBREW_BASIC_LETTERS, HEBREW_ENDING_LETTERS } from './constants/decks';
 import { COLOR_CARD_FILLS, ColorCardName, OTHER_COLOR_CARDS, BASIC_COLOR_CARDS } from './constants/colorCards';
 import { EASY_SHAPES, HARD_SHAPES, ShapeName } from './constants/shapes';
 import { EASY_SIGHT_WORDS, HARD_SIGHT_WORDS, MEDIUM_SIGHT_WORDS } from './constants/sightWords';
-import { CARD_COLORS, COLORS } from './constants/theme';
+import { CARD_COLORS, COLORS, HEBREW_FONT_FAMILY, READER_FONT_FAMILY } from './constants/theme';
 
 export function getSubjectOption(subject: Subject): SubjectOption {
   return SUBJECT_OPTIONS.find((option) => option.subject === subject)!;
@@ -14,14 +14,13 @@ function numberCards(first: number, last: number): string[] {
 }
 
 export function getCardsForDeck(deckType: DeckType): string[] {
-  const lowercaseLetters = UPPERCASE_LETTERS.map((letter) => letter.toLowerCase());
   switch (deckType) {
-    case 'upper':
-      return UPPERCASE_LETTERS;
-    case 'lower':
-      return lowercaseLetters;
-    case 'mixed':
-      return [...UPPERCASE_LETTERS, ...lowercaseLetters];
+    case 'hebrewBasic':
+      return HEBREW_BASIC_LETTERS;
+    case 'hebrewEnding':
+      return HEBREW_ENDING_LETTERS;
+    case 'hebrewAll':
+      return [...HEBREW_BASIC_LETTERS, ...HEBREW_ENDING_LETTERS];
     case 'numbers1to10':
       return numberCards(1, 10);
     case 'numbers11to20':
@@ -55,6 +54,11 @@ export function isShapeCard(card: string): card is ShapeName {
 // Color cards are stored by color name, e.g. "purple".
 export function isColorCard(card: string): card is ColorCardName {
   return Object.hasOwn(COLOR_CARD_FILLS, card);
+}
+
+// Andika has no Hebrew glyphs, so Hebrew cards and labels render in Secular One.
+export function getReaderFontFamily(text: string): string {
+  return /[\u0590-\u05FF]/.test(text) ? HEBREW_FONT_FAMILY : READER_FONT_FAMILY;
 }
 
 // The name shown for a card in labels and results, e.g. "Circle" or "Purple"; letters and numbers show as-is.

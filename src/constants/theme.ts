@@ -16,3 +16,6 @@ export const CARD_COLORS = [COLORS.red, COLORS.yellow, COLORS.green, COLORS.blue
 
 // Andika is designed for early readers: distinct I/l and the a/g shapes kids learn to write.
 export const READER_FONT_FAMILY = 'Andika_700Bold';
+
+// Hebrew cards and labels use Secular One, the typeface the baked menu icons are drawn from.
+export const HEBREW_FONT_FAMILY = 'SecularOne_400Regular';

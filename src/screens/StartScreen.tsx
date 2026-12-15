@@ -8,7 +8,7 @@ import { DeckType, Subject } from '../constants/decks';
 import { commonStyles } from '../styles/common.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
 import { startScreenStyles } from '../styles/startScreen.styles';
-import { getSubjectOption, getTextColorOn } from '../utils';
+import { getReaderFontFamily, getSubjectOption, getTextColorOn } from '../utils';
 
 const LOGO_PULSE_SCALE = 1.06;
 const LOGO_PULSE_DURATION_MS = 800;
@@ -77,7 +77,7 @@ export function StartScreen({
                 startScreenStyles.deckButtonLabel,
                 !caption && startScreenStyles.wordDeckButtonLabel,
                 !caption && deckOptions.length >= 3 && startScreenStyles.narrowWordDeckButtonLabel,
-                { color: getTextColorOn(color) },
+                { color: getTextColorOn(color), fontFamily: getReaderFontFamily(label) },
               ]}
             >
               {label}
