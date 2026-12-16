@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Animated, ScrollView, Text, View } from 'react-native';
+import { CardCountPicker } from '../components/CardCountPicker';
 import { GlowPressable } from '../components/GlowPressable';
 import { HomeIconButton } from '../components/HomeIconButton';
 import { SubjectLogo } from '../components/SubjectLogo';
 import { ToggleRow } from '../components/ToggleRow';
 import { DeckType, Subject } from '../constants/decks';
+import {
+  WORD_ROUND_DEFAULT_COUNT,
+  WORD_ROUND_MAX_COUNT,
+  WORD_ROUND_MIN_COUNT,
+} from '../constants/sightWords';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
 import { startScreenStyles } from '../styles/startScreen.styles';
-import { getReaderFontFamily, getSubjectOption } from '../utils';
+import { getReaderFontFamily, getSubjectOption, isWordDeck } from '../utils';
 
 const LOGO_PULSE_SCALE = 1.06;
 const LOGO_PULSE_DURATION_MS = 800;
@@ -27,7 +33,7 @@ export function StartScreen({
 }: {
   onHome: () => void;
   subject: Subject;
-  onSelectDeck: (deckType: DeckType) => void;
+  onSelectDeck: (deckType: DeckType, cardCount?: number) => void;
   isTimedModeEnabled: boolean;
   onTimedModeChange: (isEnabled: boolean) => void;
   isAutoRedoEnabled: boolean;
@@ -41,6 +47,8 @@ export function StartScreen({
   const deckTextColor = () => COLORS.ink;
   const capitalizedCardNoun = cardNoun.charAt(0).toUpperCase() + cardNoun.slice(1);
   const logoScale = useState(() => new Animated.Value(1))[0];
+  // The word deck waiting for its round size; picking a word deck asks "How many words?" first.
+  const [pendingWordDeck, setPendingWordDeck] = useState<DeckType | null>(null);
 
   useEffect(() => {
     const pulseLoop = Animated.loop(
@@ -70,7 +78,7 @@ export function StartScreen({
         {deckOptions.map(({ deckType, label, caption, accessibilityLabel, color }) => (
           <GlowPressable
             key={deckType}
-            onPress={() => onSelectDeck(deckType)}
+            onPress={() => (isWordDeck(deckType) ? setPendingWordDeck(deckType) : onSelectDeck(deckType))}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
             glowColor={color}
@@ -119,6 +127,21 @@ export function StartScreen({
         />
       </View>
       <HomeIconButton onPress={onHome} style={homeIconButtonStyles.topLeftCorner} />
+      {pendingWordDeck !== null && (
+        <CardCountPicker
+          cardNoun={cardNoun}
+          minCount={WORD_ROUND_MIN_COUNT}
+          maxCount={WORD_ROUND_MAX_COUNT}
+          defaultCount={WORD_ROUND_DEFAULT_COUNT}
+          allowMaxCount
+          onPick={(cardCount) => {
+            const deckType = pendingWordDeck;
+            setPendingWordDeck(null);
+            onSelectDeck(deckType, cardCount);
+          }}
+          onClose={() => setPendingWordDeck(null)}
+        />
+      )}
     </>
   );
   if (isDeckGrid) {

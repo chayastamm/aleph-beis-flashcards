@@ -79,6 +79,14 @@ export function isWordDeck(deckType: DeckType): boolean {
   return WORD_DECK_TYPES.has(deckType);
 }
 
+// The words a word round deals: a fresh random sample of cardCount from the deck's
+// full list. Random Longer samples from the whole longer-word pool, so a round can
+// exceed the 15 its fixed sample deals.
+export function getWordCardsForRound(deckType: DeckType, cardCount: number): string[] {
+  const pool = deckType === 'wordsLonger' ? LONGER_WORDS : getCardsForDeck(deckType);
+  return shuffled(pool).slice(0, Math.min(cardCount, pool.length));
+}
+
 export function getCardsForDeck(deckType: DeckType): string[] {
   if (deckType === 'lettersNekudosRandom') return lettersWithRandomNekudos();
   if (isLettersNekudosDeck(deckType)) return lettersWithNekudah(NEKUDAH_BY_DECK[deckType]);

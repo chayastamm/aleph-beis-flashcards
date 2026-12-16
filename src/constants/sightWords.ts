@@ -51,3 +51,9 @@ export const LONGER_WORDS = [
 
 // How many longer words a Longer Words round deals.
 export const LONGER_WORDS_ROUND_SIZE = 15;
+
+// Word round sizes, per Chaya: a word round deals 15 words unless the player picks
+// another count, which the picker bounds to 5-30 (quick picks 5, 10, 15, 20, 25, 30).
+export const WORD_ROUND_DEFAULT_COUNT = 15;
+export const WORD_ROUND_MIN_COUNT = 5;
+export const WORD_ROUND_MAX_COUNT = 30;

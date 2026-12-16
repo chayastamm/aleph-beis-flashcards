@@ -7,22 +7,31 @@ import { GlowPressable } from './GlowPressable';
 
 const QUICK_PICK_COUNTS = [5, 10, 15, 20, 25, 30, 40, 50];
 
-// Lets the player pick a smaller number of cards for the round, from minCount up to maxCount (the current size).
+// Lets the player pick a number of cards for the round, from minCount up to maxCount.
+// Mid-round it only shrinks the round: it opens at the current size and the top count
+// stays off the quick picks and the confirm button, since picking it changes nothing.
+// At the start of a word round (allowMaxCount) the top count is a real choice.
 export function CardCountPicker({
   cardNoun,
   minCount,
   maxCount,
+  defaultCount = maxCount,
+  allowMaxCount = false,
   onPick,
   onClose,
 }: {
   cardNoun: string;
   minCount: number;
   maxCount: number;
+  defaultCount?: number;
+  allowMaxCount?: boolean;
   onPick: (cardCount: number) => void;
   onClose: () => void;
 }) {
-  const [cardCount, setCardCount] = useState(maxCount);
-  const quickPicks = QUICK_PICK_COUNTS.filter((count) => count >= minCount && count < maxCount);
+  const [cardCount, setCardCount] = useState(defaultCount);
+  const quickPicks = QUICK_PICK_COUNTS.filter(
+    (count) => count >= minCount && (allowMaxCount ? count <= maxCount : count < maxCount),
+  );
   const isSmallest = cardCount <= minCount;
   const isLargest = cardCount >= maxCount;
 
@@ -93,13 +102,13 @@ export function CardCountPicker({
             </GlowPressable>
             <GlowPressable
               onPress={() => onPick(cardCount)}
-              disabled={isLargest}
+              disabled={isLargest && !allowMaxCount}
               accessibilityRole="button"
               glowColor={COLORS.blue}
               style={[
                 cardCountPickerStyles.actionButton,
                 cardCountPickerStyles.confirmButton,
-                isLargest && cardCountPickerStyles.disabled,
+                isLargest && !allowMaxCount && cardCountPickerStyles.disabled,
               ]}
             >
               <Text style={cardCountPickerStyles.confirmText}>Play {cardCount}</Text>

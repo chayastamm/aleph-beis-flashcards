@@ -8,10 +8,13 @@ import { FinishScreen } from './screens/FinishScreen';
 import { PlayScreen } from './screens/PlayScreen';
 import { StartScreen } from './screens/StartScreen';
 import { commonStyles } from './styles/common.styles';
+import { WORD_ROUND_DEFAULT_COUNT } from './constants/sightWords';
 import {
   getCardsForDeck,
   getMissedCardsInOrder,
   getSubjectOption,
+  getWordCardsForRound,
+  isWordDeck,
   shuffled,
 } from './utils';
 
@@ -38,6 +41,8 @@ export function Game() {
   const [skippedCards, setSkippedCards] = useState<string[]>([]);
   // How many cards the round had when it was ended early, or null if it was played to the end.
   const [endedEarlyFromCount, setEndedEarlyFromCount] = useState<number | null>(null);
+  // The word-round size the player last picked, so Play Again re-deals the same count.
+  const [wordRoundCount, setWordRoundCount] = useState(WORD_ROUND_DEFAULT_COUNT);
   // In timed mode, roundStartTime moves forward by each pause's length, so elapsed time leaves pauses out.
   const [roundStartTime, setRoundStartTime] = useState(0);
   const [pausedAt, setPausedAt] = useState<number | null>(null);
@@ -45,8 +50,18 @@ export function Game() {
   const { playDing, playBuzzer } = useSoundEffects(isSoundEnabled);
 
   // Plays the full deck, or just the given cards (e.g. a retry of missed ones).
-  const startRound = (selectedDeckType: DeckType, cards?: string[]) => {
-    const roundDeck = cards ?? getCardsForDeck(selectedDeckType);
+  // Word decks deal a fresh sample of their list: cardCount when the player just
+  // picked one, the last picked count otherwise, so Play Again keeps the round size.
+  const startRound = (selectedDeckType: DeckType, cards?: string[], cardCount?: number) => {
+    let roundDeck: string[];
+    if (cards !== undefined) {
+      roundDeck = cards;
+    } else if (isWordDeck(selectedDeckType)) {
+      if (cardCount !== undefined) setWordRoundCount(cardCount);
+      roundDeck = getWordCardsForRound(selectedDeckType, cardCount ?? wordRoundCount);
+    } else {
+      roundDeck = getCardsForDeck(selectedDeckType);
+    }
     if (cards === undefined) setDeckCards(roundDeck);
     setDeckType(selectedDeckType);
     setRoundCards(roundDeck);
@@ -136,7 +151,7 @@ export function Game() {
           <StartScreen
             onHome={goHome}
             subject={subject}
-            onSelectDeck={startRound}
+            onSelectDeck={(selectedDeckType, cardCount) => startRound(selectedDeckType, undefined, cardCount)}
             isTimedModeEnabled={isTimedModeEnabled}
             onTimedModeChange={setIsTimedModeEnabled}
             isAutoRedoEnabled={isAutoRedoEnabled}

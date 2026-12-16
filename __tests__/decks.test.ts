@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 import {
+  DeckType,
   HEBREW_BASIC_LETTERS,
   HEBREW_ENDING_LETTERS,
   NEKUDOS_EASY,
@@ -13,8 +14,11 @@ import {
   LONGER_WORDS_ROUND_SIZE,
   THREE_LETTER_WORDS,
   TWO_LETTER_WORDS,
+  WORD_ROUND_DEFAULT_COUNT,
+  WORD_ROUND_MAX_COUNT,
+  WORD_ROUND_MIN_COUNT,
 } from '../src/constants/sightWords';
-import { getCardsForDeck, getCardTextSize, isWordDeck } from '../src/utils';
+import { getCardsForDeck, getCardTextSize, getWordCardsForRound, isWordDeck } from '../src/utils';
 
 // Vowel points, dagesh and the shin/sin dots: everything that is not a letter.
 const HEBREW_MARKS = /[֑-ׇ]/gu;
@@ -137,6 +141,36 @@ describe('word lists', () => {
       expect(isWordDeck(deckType)).toBe(true);
     }
     expect(isWordDeck('hebrewAll')).toBe(false);
+  });
+});
+
+describe('word round sampling', () => {
+  const wordDecks: Array<[string, DeckType, string[]]> = [
+    ['two-letter', 'wordsTwoLetters', TWO_LETTER_WORDS],
+    ['three-letter', 'wordsThreeLetters', THREE_LETTER_WORDS],
+    ['four-letter', 'wordsFourLetters', FOUR_LETTER_WORDS],
+    ['five-letter', 'wordsFiveLetters', FIVE_LETTER_WORDS],
+    ['longer', 'wordsLonger', LONGER_WORDS],
+  ];
+
+  test('the picker bounds are 5 to 30 around the 15-word default', () => {
+    expect(WORD_ROUND_MIN_COUNT).toBe(5);
+    expect(WORD_ROUND_DEFAULT_COUNT).toBe(15);
+    expect(WORD_ROUND_MAX_COUNT).toBe(30);
+  });
+
+  test.each(wordDecks)('a %s round deals the picked count of unique words from its list', (_name, deckType, list) => {
+    for (const count of [WORD_ROUND_MIN_COUNT, WORD_ROUND_DEFAULT_COUNT, WORD_ROUND_MAX_COUNT]) {
+      const round = getWordCardsForRound(deckType, count);
+      expect(round).toHaveLength(Math.min(count, list.length));
+      expect(new Set(round).size).toBe(round.length);
+      for (const word of round) expect(list).toContain(word);
+    }
+  });
+
+  test('a Random Longer round can exceed the 15-word sample it deals by default', () => {
+    expect(getCardsForDeck('wordsLonger')).toHaveLength(LONGER_WORDS_ROUND_SIZE);
+    expect(getWordCardsForRound('wordsLonger', WORD_ROUND_MAX_COUNT)).toHaveLength(WORD_ROUND_MAX_COUNT);
   });
 });
 

@@ -123,11 +123,13 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
       { deckType: 'lettersNekudosCholam', label: 'Cholam', accessibilityLabel: 'Letters with cholam', color: COLORS.blue },
       { deckType: 'lettersNekudosVavCholam', label: 'Vav Cholam', accessibilityLabel: 'Letters with vav cholam', color: COLORS.green },
       { deckType: 'lettersNekudosKubutz', label: 'Kubutz', accessibilityLabel: 'Letters with kubutz', color: COLORS.yellow },
-      { deckType: 'lettersNekudosShva', label: 'Shva', accessibilityLabel: 'Letters with shva', color: COLORS.green },
+      // Grid buttons sit three to a row, so Shuruk takes Shva's old spot and Shva drops
+      // to second-to-last: that puts all three chataf nekudos together on one row, per Chaya.
       { deckType: 'lettersNekudosShuruk', label: 'Shuruk', accessibilityLabel: 'Letters with shuruk', color: COLORS.red },
       { deckType: 'lettersNekudosChatafPasach', label: 'Chataf Pasach', accessibilityLabel: 'Letters with chataf pasach', color: COLORS.blue },
       { deckType: 'lettersNekudosChatafSegol', label: 'Chataf Segol', accessibilityLabel: 'Letters with chataf segol', color: COLORS.yellow },
       { deckType: 'lettersNekudosChatafKamatz', label: 'Chataf Kamatz', accessibilityLabel: 'Letters with chataf kamatz', color: COLORS.green },
+      { deckType: 'lettersNekudosShva', label: 'Shva', accessibilityLabel: 'Letters with shva', color: COLORS.green },
       { deckType: 'lettersNekudosRandom', label: 'Random', accessibilityLabel: 'Letters with random nekudos', color: COLORS.red },
     ],
   },
