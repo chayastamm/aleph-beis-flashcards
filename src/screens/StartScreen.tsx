@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, ScrollView, Text, View } from 'react-native';
-import { CardCountPicker } from '../components/CardCountPicker';
+import { CountStepperRow } from '../components/CountStepperRow';
 import { GlowPressable } from '../components/GlowPressable';
 import { HomeIconButton } from '../components/HomeIconButton';
 import { SubjectLogo } from '../components/SubjectLogo';
@@ -48,8 +48,10 @@ export function StartScreen({
   const deckTextColor = () => COLORS.ink;
   const capitalizedCardNoun = cardNoun.charAt(0).toUpperCase() + cardNoun.slice(1);
   const logoScale = useState(() => new Animated.Value(1))[0];
-  // The word deck waiting for its round size; picking a word deck asks "How many words?" first.
-  const [pendingWordDeck, setPendingWordDeck] = useState<DeckType | null>(null);
+  // Word decks start right away at this count; the player changes it in the options below.
+  const [wordRoundCount, setWordRoundCount] = useState(WORD_ROUND_DEFAULT_COUNT);
+  // Short Words and Long Words are all word decks, so they get the round-size option.
+  const isWordSubject = deckOptions.every((option) => isWordDeck(option.deckType));
 
   useEffect(() => {
     const pulseLoop = Animated.loop(
@@ -83,7 +85,7 @@ export function StartScreen({
           return (
             <GlowPressable
               key={deckType}
-              onPress={() => (isWordDeck(deckType) ? setPendingWordDeck(deckType) : onSelectDeck(deckType))}
+              onPress={() => (isWordDeck(deckType) ? onSelectDeck(deckType, wordRoundCount) : onSelectDeck(deckType))}
               accessibilityRole="button"
               accessibilityLabel={accessibilityLabel}
               glowColor={color}
@@ -115,6 +117,19 @@ export function StartScreen({
         })}
       </View>
       <View style={startScreenStyles.optionsPanel}>
+        {isWordSubject && (
+          <>
+            <CountStepperRow
+              iconName="layers"
+              label={`${capitalizedCardNoun} Per Round`}
+              count={wordRoundCount}
+              minCount={WORD_ROUND_MIN_COUNT}
+              maxCount={WORD_ROUND_MAX_COUNT}
+              onChange={setWordRoundCount}
+            />
+            <View style={startScreenStyles.optionsDivider} />
+          </>
+        )}
         <ToggleRow
           iconName="repeat"
           label={`Automatically Redo Missed ${capitalizedCardNoun}`}
@@ -137,21 +152,6 @@ export function StartScreen({
         />
       </View>
       <HomeIconButton onPress={onHome} style={homeIconButtonStyles.topLeftCorner} />
-      {pendingWordDeck !== null && (
-        <CardCountPicker
-          cardNoun={cardNoun}
-          minCount={WORD_ROUND_MIN_COUNT}
-          maxCount={WORD_ROUND_MAX_COUNT}
-          defaultCount={WORD_ROUND_DEFAULT_COUNT}
-          allowMaxCount
-          onPick={(cardCount) => {
-            const deckType = pendingWordDeck;
-            setPendingWordDeck(null);
-            onSelectDeck(deckType, cardCount);
-          }}
-          onClose={() => setPendingWordDeck(null)}
-        />
-      )}
     </>
   );
   if (isDeckGrid) {
