@@ -50,9 +50,11 @@ export type DeckType =
   | 'shapesHard'
   | 'colorsBasic'
   | 'colorsOther'
-  | 'sightWordsEasy'
-  | 'sightWordsMedium'
-  | 'sightWordsHard';
+  | 'wordsTwoLetters'
+  | 'wordsThreeLetters'
+  | 'wordsFourLetters'
+  | 'wordsFiveLetters'
+  | 'wordsLonger';
 
 export type DeckOption = {
   deckType: DeckType;
@@ -111,28 +113,11 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     menuLabel: 'Nekudos',
     cardNoun: 'nekudos',
     logo: null,
+    // Text labels only, no nekudah preview glyphs, per Chaya.
     deckOptions: [
-      {
-        deckType: 'nekudosEasy',
-        label: ' ָ ַ',
-        caption: 'Easy',
-        accessibilityLabel: 'Easy Nekudos',
-        color: COLORS.red,
-      },
-      {
-        deckType: 'nekudosHard',
-        label: ' ְ ֹ',
-        caption: 'Hard',
-        accessibilityLabel: 'Hard Nekudos',
-        color: COLORS.blue,
-      },
-      {
-        deckType: 'nekudosAll',
-        label: ' ָ- ֳ',
-        caption: 'All',
-        accessibilityLabel: 'All Nekudos',
-        color: COLORS.yellow,
-      },
+      { deckType: 'nekudosEasy', label: 'Easy', accessibilityLabel: 'Easy Nekudos', color: COLORS.red },
+      { deckType: 'nekudosHard', label: 'Hard', accessibilityLabel: 'Hard Nekudos', color: COLORS.blue },
+      { deckType: 'nekudosAll', label: 'All', accessibilityLabel: 'All Nekudos', color: COLORS.yellow },
     ],
   },
   {
@@ -141,31 +126,32 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     cardNoun: 'letters',
     logo: null,
     // One deck per nekudah, then a deck that assigns a random nekudah to each letter.
+    // Text labels only, no nekudah preview glyphs, per Chaya.
     deckOptions: [
-      { deckType: 'lettersNekudosKamatz', label: 'אָ', caption: 'Kamatz', accessibilityLabel: 'Letters with kamatz', color: COLORS.red },
-      { deckType: 'lettersNekudosPasach', label: 'אַ', caption: 'Pasach', accessibilityLabel: 'Letters with pasach', color: COLORS.blue },
-      { deckType: 'lettersNekudosSegol', label: 'אֶ', caption: 'Segol', accessibilityLabel: 'Letters with segol', color: COLORS.yellow },
-      { deckType: 'lettersNekudosChirik', label: 'אִ', caption: 'Chirik', accessibilityLabel: 'Letters with chirik', color: COLORS.green },
-      { deckType: 'lettersNekudosTzairai', label: 'אֵ', caption: 'Tzairai', accessibilityLabel: 'Letters with tzairai', color: COLORS.red },
-      { deckType: 'lettersNekudosCholam', label: 'אֹ', caption: 'Cholam', accessibilityLabel: 'Letters with cholam', color: COLORS.blue },
-      { deckType: 'lettersNekudosVavCholam', label: 'אוֹ', caption: 'Vav Cholam', accessibilityLabel: 'Letters with vav cholam', color: COLORS.green },
-      { deckType: 'lettersNekudosKubutz', label: 'אֻ', caption: 'Kubutz', accessibilityLabel: 'Letters with kubutz', color: COLORS.yellow },
-      { deckType: 'lettersNekudosShva', label: 'אְ', caption: 'Shva', accessibilityLabel: 'Letters with shva', color: COLORS.green },
-      { deckType: 'lettersNekudosShuruk', label: 'אוּ', caption: 'Shuruk', accessibilityLabel: 'Letters with shuruk', color: COLORS.red },
-      { deckType: 'lettersNekudosChatafPasach', label: 'אֲ', caption: 'Chataf Pasach', accessibilityLabel: 'Letters with chataf pasach', color: COLORS.blue },
-      { deckType: 'lettersNekudosChatafSegol', label: 'אֱ', caption: 'Chataf Segol', accessibilityLabel: 'Letters with chataf segol', color: COLORS.yellow },
-      { deckType: 'lettersNekudosChatafKamatz', label: 'אֳ', caption: 'Chataf Kamatz', accessibilityLabel: 'Letters with chataf kamatz', color: COLORS.green },
-      { deckType: 'lettersNekudosRandom', label: 'אָ אֹ', caption: 'Random', accessibilityLabel: 'Letters with random nekudos', color: COLORS.red },
+      { deckType: 'lettersNekudosKamatz', label: 'Kamatz', accessibilityLabel: 'Letters with kamatz', color: COLORS.red },
+      { deckType: 'lettersNekudosPasach', label: 'Pasach', accessibilityLabel: 'Letters with pasach', color: COLORS.blue },
+      { deckType: 'lettersNekudosSegol', label: 'Segol', accessibilityLabel: 'Letters with segol', color: COLORS.yellow },
+      { deckType: 'lettersNekudosChirik', label: 'Chirik', accessibilityLabel: 'Letters with chirik', color: COLORS.green },
+      { deckType: 'lettersNekudosTzairai', label: 'Tzairai', accessibilityLabel: 'Letters with tzairai', color: COLORS.red },
+      { deckType: 'lettersNekudosCholam', label: 'Cholam', accessibilityLabel: 'Letters with cholam', color: COLORS.blue },
+      { deckType: 'lettersNekudosVavCholam', label: 'Vav Cholam', accessibilityLabel: 'Letters with vav cholam', color: COLORS.green },
+      { deckType: 'lettersNekudosKubutz', label: 'Kubutz', accessibilityLabel: 'Letters with kubutz', color: COLORS.yellow },
+      { deckType: 'lettersNekudosShva', label: 'Shva', accessibilityLabel: 'Letters with shva', color: COLORS.green },
+      { deckType: 'lettersNekudosShuruk', label: 'Shuruk', accessibilityLabel: 'Letters with shuruk', color: COLORS.red },
+      { deckType: 'lettersNekudosChatafPasach', label: 'Chataf Pasach', accessibilityLabel: 'Letters with chataf pasach', color: COLORS.blue },
+      { deckType: 'lettersNekudosChatafSegol', label: 'Chataf Segol', accessibilityLabel: 'Letters with chataf segol', color: COLORS.yellow },
+      { deckType: 'lettersNekudosChatafKamatz', label: 'Chataf Kamatz', accessibilityLabel: 'Letters with chataf kamatz', color: COLORS.green },
+      { deckType: 'lettersNekudosRandom', label: 'Random', accessibilityLabel: 'Letters with random nekudos', color: COLORS.red },
     ],
   },
   {
     subject: 'colors',
     menuLabel: 'Short Words',
-    cardNoun: 'colors',
+    cardNoun: 'words',
     logo: null,
     deckOptions: [
-      { deckType: 'colorsBasic', label: 'Basic', accessibilityLabel: 'Basic colors', color: COLORS.red },
-      { deckType: 'colorsOther', label: 'Other', accessibilityLabel: 'Other colors', color: COLORS.blue },
+      { deckType: 'wordsTwoLetters', label: 'Two Letters', accessibilityLabel: 'Two-letter words', color: COLORS.red },
+      { deckType: 'wordsThreeLetters', label: 'Three Letters', accessibilityLabel: 'Three-letter words', color: COLORS.blue },
     ],
   },
   {
@@ -174,9 +160,9 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     cardNoun: 'words',
     logo: null,
     deckOptions: [
-      { deckType: 'sightWordsEasy', label: 'Easy', accessibilityLabel: 'Easy sight words', color: COLORS.red },
-      { deckType: 'sightWordsMedium', label: 'Medium', accessibilityLabel: 'Medium sight words', color: COLORS.blue },
-      { deckType: 'sightWordsHard', label: 'Hard', accessibilityLabel: 'Hard sight words', color: COLORS.yellow },
+      { deckType: 'wordsFourLetters', label: 'Four Letters', accessibilityLabel: 'Four-letter words', color: COLORS.red },
+      { deckType: 'wordsFiveLetters', label: 'Five Letters', accessibilityLabel: 'Five-letter words', color: COLORS.blue },
+      { deckType: 'wordsLonger', label: 'Random Longer', accessibilityLabel: 'Random longer words', color: COLORS.yellow },
     ],
   },
 ];

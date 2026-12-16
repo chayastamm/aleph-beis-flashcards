@@ -1,7 +1,14 @@
 import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, HEBREW_BASIC_LETTERS, HEBREW_ENDING_LETTERS, NEKUDOS_EASY, NEKUDOS_HARD, NEKUDAH_MARKS } from './constants/decks';
 import { COLOR_CARD_FILLS, ColorCardName, OTHER_COLOR_CARDS, BASIC_COLOR_CARDS } from './constants/colorCards';
 import { EASY_SHAPES, HARD_SHAPES, ShapeName } from './constants/shapes';
-import { EASY_SIGHT_WORDS, HARD_SIGHT_WORDS, MEDIUM_SIGHT_WORDS } from './constants/sightWords';
+import {
+  FIVE_LETTER_WORDS,
+  FOUR_LETTER_WORDS,
+  LONGER_WORDS,
+  LONGER_WORDS_ROUND_SIZE,
+  THREE_LETTER_WORDS,
+  TWO_LETTER_WORDS,
+} from './constants/sightWords';
 import { CARD_COLORS, COLORS, FLASHCARD_FONT_FAMILY, READER_FONT_FAMILY } from './constants/theme';
 
 export function getSubjectOption(subject: Subject): SubjectOption {
@@ -33,9 +40,12 @@ function isLettersNekudosDeck(deckType: DeckType): deckType is LettersNekudosDec
 
 // One letter carrying a nekudah. A vowel mark sits between the letter and its
 // dagesh or shin dot (canonical order); shuruk and vav cholam's vav follows the whole letter.
+// Exception: a cholam on shin or sin doubles as the letter's dot, so that dot
+// comes off and the cholam's single dot stands alone, the way שֹ is written.
 function applyNekudah(letter: string, nekudah: string): string {
   if (nekudah === NEKUDAH_MARKS.shuruk || nekudah === NEKUDAH_MARKS.vavCholam) return letter + nekudah;
   const [base, ...marks] = [...letter];
+  if (nekudah === NEKUDAH_MARKS.cholam && (marks.includes('\u05C1') || marks.includes('\u05C2'))) return base + nekudah;
   return base + nekudah + marks.join('');
 }
 
@@ -50,6 +60,25 @@ function lettersWithNekudah(nekudah: string): string[] {
 function lettersWithRandomNekudos(): string[] {
   const marks = Object.values(NEKUDAH_MARKS);
   return HEBREW_BASIC_LETTERS.map((letter) => applyNekudah(letter, marks[Math.floor(Math.random() * marks.length)]));
+}
+
+// A fresh random sample of longer words each round; callers keep the result for the round.
+function randomLongerWords(): string[] {
+  return shuffled(LONGER_WORDS).slice(0, LONGER_WORDS_ROUND_SIZE);
+}
+
+// The Short Words and Long Words menus show only the right-count on the results
+// screen, not the per-card right/wrong chips.
+const WORD_DECK_TYPES = new Set<DeckType>([
+  'wordsTwoLetters',
+  'wordsThreeLetters',
+  'wordsFourLetters',
+  'wordsFiveLetters',
+  'wordsLonger',
+]);
+
+export function isWordDeck(deckType: DeckType): boolean {
+  return WORD_DECK_TYPES.has(deckType);
 }
 
 export function getCardsForDeck(deckType: DeckType): string[] {
@@ -76,12 +105,16 @@ export function getCardsForDeck(deckType: DeckType): string[] {
       return BASIC_COLOR_CARDS;
     case 'colorsOther':
       return OTHER_COLOR_CARDS;
-    case 'sightWordsEasy':
-      return EASY_SIGHT_WORDS;
-    case 'sightWordsMedium':
-      return MEDIUM_SIGHT_WORDS;
-    case 'sightWordsHard':
-      return HARD_SIGHT_WORDS;
+    case 'wordsTwoLetters':
+      return TWO_LETTER_WORDS;
+    case 'wordsThreeLetters':
+      return THREE_LETTER_WORDS;
+    case 'wordsFourLetters':
+      return FOUR_LETTER_WORDS;
+    case 'wordsFiveLetters':
+      return FIVE_LETTER_WORDS;
+    case 'wordsLonger':
+      return randomLongerWords();
   }
 }
 
@@ -221,11 +254,11 @@ export function getTextColorOn(backgroundColor: string): string {
   return backgroundColor === COLORS.yellow || backgroundColor === COLORS.green ? COLORS.ink : COLORS.white;
 }
 
-// Hebrew cards always draw in ink. Measured against the four card colors, ink
+// Every card's text draws in ink. Measured against the four card colors, ink
 // averages 5.4:1 contrast across the deck backgrounds while white averages 2.6:1,
 // and one ink color reads calmer than a per-card white/black mix.
 export function getFlashcardTextColor(card: string, backgroundColor: string): string {
-  return hasHebrewText(card) ? COLORS.ink : getTextColorOn(backgroundColor);
+  return COLORS.ink;
 }
 
 // Numbers are keyed on their value; letters and shape names on their characters,

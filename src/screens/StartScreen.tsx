@@ -9,7 +9,7 @@ import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
 import { startScreenStyles } from '../styles/startScreen.styles';
-import { getReaderFontFamily, getSubjectOption, getTextColorOn } from '../utils';
+import { getReaderFontFamily, getSubjectOption } from '../utils';
 
 const LOGO_PULSE_SCALE = 1.06;
 const LOGO_PULSE_DURATION_MS = 800;
@@ -36,10 +36,9 @@ export function StartScreen({
   onSoundChange: (isEnabled: boolean) => void;
 }) {
   const { cardNoun, deckOptions } = getSubjectOption(subject);
-  // The Hebrew menus (Letters, Nekudos, Letters with Nekudos) label their decks in ink:
-  // it beats white on average contrast across the button colors, and one color reads calmer.
-  const isHebrewSubject = subject === 'letters' || subject === 'numbers' || subject === 'shapes';
-  const deckTextColor = (color: string) => (isHebrewSubject ? COLORS.ink : getTextColorOn(color));
+  // Every menu labels its decks in ink: it beats white on average contrast across
+  // the button colors, and one color reads calmer than a per-button white/black mix.
+  const deckTextColor = () => COLORS.ink;
   const capitalizedCardNoun = cardNoun.charAt(0).toUpperCase() + cardNoun.slice(1);
   const logoScale = useState(() => new Animated.Value(1))[0];
 
@@ -78,19 +77,21 @@ export function StartScreen({
             style={[startScreenStyles.deckButton, isDeckGrid && startScreenStyles.deckGridButton, { backgroundColor: color }]}
           >
             <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
+              numberOfLines={isDeckGrid || !caption ? 2 : 1}
+              adjustsFontSizeToFit={!isDeckGrid}
               style={[
                 startScreenStyles.deckButtonLabel,
                 !caption && startScreenStyles.wordDeckButtonLabel,
                 !caption && deckOptions.length >= 3 && startScreenStyles.narrowWordDeckButtonLabel,
-                { color: deckTextColor(color), fontFamily: getReaderFontFamily(label) },
+                isDeckGrid && startScreenStyles.gridDeckButtonLabel,
+                !caption && startScreenStyles.wrappingDeckButtonLabel,
+                { color: deckTextColor(), fontFamily: getReaderFontFamily(label) },
               ]}
             >
               {label}
             </Text>
             {caption && (
-              <Text style={[startScreenStyles.deckButtonCaption, { color: deckTextColor(color) }]}>{caption}</Text>
+              <Text style={[startScreenStyles.deckButtonCaption, { color: deckTextColor() }]}>{caption}</Text>
             )}
           </GlowPressable>
         ))}

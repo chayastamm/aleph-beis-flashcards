@@ -172,6 +172,7 @@ export function Game() {
         {currentScreen === 'finish' && (
           <FinishScreen
             cardNoun={cardNoun}
+            deckType={deckType}
             roundCards={roundCards}
             deckCards={deckCards}
             skippedCards={skippedCards}

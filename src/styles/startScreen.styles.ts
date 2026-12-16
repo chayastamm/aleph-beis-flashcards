@@ -32,6 +32,10 @@ export const startScreenStyles = StyleSheet.create({
   // Three word labels share the row's width, so "Medium" and "11 - 20" need a little less.
   narrowWordDeckButtonLabel: { fontSize: 22 },
   deckButtonCaption: { fontSize: 15, fontWeight: '800', textAlign: 'center', marginTop: 4 },
+  // Long names like "Chataf Pasach" wrap to two centered lines on the small grid buttons.
+  gridDeckButtonLabel: { fontSize: 20, textAlign: 'center', lineHeight: 24 },
+  // Two-word labels like "Three Letters" wrap centered instead of truncating.
+  wrappingDeckButtonLabel: { textAlign: 'center', lineHeight: 28 },
   // The options sit together in one panel, below the deck buttons and the same width.
   optionsPanel: {
     width: '100%',

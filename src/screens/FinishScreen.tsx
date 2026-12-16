@@ -5,14 +5,16 @@ import { Confetti } from '../components/Confetti';
 import { RectanglePlaceholderMark } from '../components/RectanglePlaceholderMark';
 import { GlowPressable } from '../components/GlowPressable';
 import { HomeIconButton } from '../components/HomeIconButton';
+import { DeckType } from '../constants/decks';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { finishScreenStyles } from '../styles/finishScreen.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
-import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getFlashcardTextColor, getRectanglePlaceholderMark, getTextColorOn, hasHebrewText, isStandaloneMark } from '../utils';
+import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getFlashcardTextColor, getRectanglePlaceholderMark, getTextColorOn, hasHebrewText, isStandaloneMark, isWordDeck } from '../utils';
 
 export function FinishScreen({
   cardNoun,
+  deckType,
   roundCards,
   deckCards,
   skippedCards,
@@ -23,8 +25,10 @@ export function FinishScreen({
   onPracticeMissed,
   onHome,
 }: {
-  // Plural word for the cards, e.g. "letters" or "numbers".
+  // Plural word for the cards, e.g. "letters" or "words".
   cardNoun: string;
+  // The round's deck. Word decks show only the right-count, no per-card chips.
+  deckType: DeckType;
   // The cards played this round. When it was ended early, only the ones done before stopping.
   roundCards: string[];
   // The deck's full card set. On a retry round, cards outside it were already right in an earlier round.
@@ -44,6 +48,8 @@ export function FinishScreen({
   const roundCardCount = roundCards.length;
   const isHebrewDeck = deckCards.some(hasHebrewText);
   const hasMissedCards = missedCards !== null && missedCards.length > 0;
+  // Word decks report only how many were right; the per-card chips stay hidden.
+  const showResultsChips = hasMissedCards && !isWordDeck(deckType);
   // Under half right gets a gentler cheer.
   const isLowScore = missedCards !== null && missedCards.length > roundCardCount / 2;
   const trophyEntrance = useState(() => new Animated.Value(0))[0];
@@ -86,6 +92,7 @@ export function FinishScreen({
         )}
         {hasMissedCards && (
           <>
+            {showResultsChips && (
             <View style={[finishScreenStyles.cardResults, isHebrewDeck && finishScreenStyles.cardResultsRtl]}>
               {getCompletionCards(deckCards, skippedCards).map((card) => {
                 const isMissed = missedCards.includes(card);
@@ -122,6 +129,7 @@ export function FinishScreen({
                 );
               })}
             </View>
+            )}
             <GlowPressable
               onPress={onPracticeMissed}
               accessibilityRole="button"
