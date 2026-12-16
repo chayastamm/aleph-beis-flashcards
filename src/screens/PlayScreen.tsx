@@ -81,7 +81,10 @@ export function PlayScreen({
     <View style={commonStyles.fill}>
       <View style={playScreenStyles.header}>
         <HomeIconButton onPress={onHome} style={playScreenStyles.headerSide} />
-        {/* Tapping the counter lets the player choose fewer cards. */}
+        {/* Tapping the counter lets the player choose fewer cards. It is absolutely centered:
+            the right side's menu clearance would otherwise push it off middle. box-none lets
+            taps through to the home button and timer beside it. */}
+        <View pointerEvents="box-none" style={playScreenStyles.progressCenter}>
         <GlowPressable
           onPress={() => setIsCardCountPickerOpen(true)}
           disabled={!canPickFewerCards}
@@ -95,6 +98,7 @@ export function PlayScreen({
           </Text>
           {canPickFewerCards && <Ionicons name="chevron-down" size={18} color={COLORS.ink} />}
         </GlowPressable>
+        </View>
         <View style={[playScreenStyles.headerSide, playScreenStyles.headerRightSide]}>
           {roundStartTime !== null && <ElapsedTimer roundStartTime={roundStartTime} pausedAt={pausedAt} />}
         </View>

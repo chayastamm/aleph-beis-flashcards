@@ -13,6 +13,16 @@ export const playScreenStyles = StyleSheet.create({
   headerSide: { flex: 1 },
   // The subject menu icon sits in the top-right corner, so the timer goes just left of it.
   headerRightSide: { alignItems: 'flex-end', paddingRight: MENU_ICON_CLEARANCE },
+  // Centers the card counter in the header no matter what the sides hold.
+  progressCenter: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   progressButton: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 4, paddingHorizontal: 10 },
   // An outline hints that the counter can be tapped to pick fewer cards.
   progressButtonTappable: { borderRadius: 16, borderWidth: 2, borderColor: COLORS.switchTrackOff },
