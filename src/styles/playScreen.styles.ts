@@ -23,10 +23,10 @@ export const playScreenStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  progressButton: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 4, paddingHorizontal: 10 },
+  progressButton: { flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 0, minHeight: 36, paddingVertical: 4, paddingHorizontal: 10 },
   // An outline hints that the counter can be tapped to pick fewer cards.
   progressButtonTappable: { borderRadius: 16, borderWidth: 2, borderColor: COLORS.switchTrackOff },
-  progressText: { fontSize: 22, fontWeight: '800', color: COLORS.ink, fontVariant: ['tabular-nums'] },
+  progressText: { fontSize: 22, lineHeight: 26, fontWeight: '800', color: COLORS.ink, fontVariant: ['tabular-nums'] },
   // Pause (timed mode only) on the left, End early on the right.
   subHeader: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, marginTop: 10 },
   smallPillButton: {
