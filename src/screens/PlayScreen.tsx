@@ -5,8 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CardCountPicker } from '../components/CardCountPicker';
 import { ElapsedTimer } from '../components/ElapsedTimer';
 import { GlowPressable } from '../components/GlowPressable';
-import { HomeIconButton } from '../components/HomeIconButton';
 import { RectanglePlaceholderMark } from '../components/RectanglePlaceholderMark';
+import { WORD_ROUND_MAX_COUNT, WORD_ROUND_MIN_COUNT } from '../constants/sightWords';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { playScreenStyles } from '../styles/playScreen.styles';
@@ -25,6 +25,7 @@ import {
 
 export function PlayScreen({
   cardNoun,
+  isWordDeck,
   remainingCards,
   totalCardCount,
   roundStartTime,
@@ -39,6 +40,8 @@ export function PlayScreen({
 }: {
   // Plural word for the cards, e.g. "letters".
   cardNoun: string;
+  // Word decks can grow or shrink the round from the counter's picker; other decks only shrink.
+  isWordDeck: boolean;
   remainingCards: string[];
   totalCardCount: number;
   // Null when timed mode is off.
@@ -60,9 +63,13 @@ export function PlayScreen({
   const isPaused = roundStartTime !== null && pausedAt !== null;
   // The round can shrink down to the cards already done plus the one showing.
   const minCardCount = completedCardCount + 1;
+  // Word decks always open the picker: their words-per-round count lives here, not on the menu.
   const canPickFewerCards = minCardCount < totalCardCount;
+  const canChangeCardCount = isWordDeck || canPickFewerCards;
   const [isCardCountPickerOpen, setIsCardCountPickerOpen] = useState(false);
   const cardEntrance = useState(() => new Animated.Value(0))[0];
+  // Kept so the header's side spacing stays even; the home button lives in the top bar now.
+  void onHome;
 
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const safeAreaInsets = useSafeAreaInsets();
@@ -80,23 +87,23 @@ export function PlayScreen({
   return (
     <View style={commonStyles.fill}>
       <View style={playScreenStyles.header}>
-        <HomeIconButton onPress={onHome} style={playScreenStyles.headerSide} />
-        {/* Tapping the counter lets the player choose fewer cards. It is absolutely centered:
+        <View style={playScreenStyles.headerSide} />
+        {/* Tapping the counter lets the player choose how many cards to play. It is absolutely centered:
             the right side's menu clearance would otherwise push it off middle. box-none lets
             taps through to the home button and timer beside it. */}
         <View pointerEvents="box-none" style={playScreenStyles.progressCenter}>
         <GlowPressable
           onPress={() => setIsCardCountPickerOpen(true)}
-          disabled={!canPickFewerCards}
+          disabled={!canChangeCardCount}
           accessibilityRole="button"
-          accessibilityLabel={`Card ${completedCardCount + 1} of ${totalCardCount}${canPickFewerCards ? `. Change how many ${cardNoun}` : ''}`}
+          accessibilityLabel={`Card ${completedCardCount + 1} of ${totalCardCount}${canChangeCardCount ? `. Change how many ${cardNoun}` : ''}`}
           glowColor={COLORS.ink}
-          style={[playScreenStyles.progressButton, canPickFewerCards && playScreenStyles.progressButtonTappable]}
+          style={[playScreenStyles.progressButton, canChangeCardCount && playScreenStyles.progressButtonTappable]}
         >
           <Text style={playScreenStyles.progressText}>
             {completedCardCount + 1} / {totalCardCount}
           </Text>
-          {canPickFewerCards && <Ionicons name="chevron-down" size={18} color={COLORS.ink} />}
+          {canChangeCardCount && <Ionicons name="chevron-down" size={18} color={COLORS.ink} />}
         </GlowPressable>
         </View>
         <View style={[playScreenStyles.headerSide, playScreenStyles.headerRightSide]}>
@@ -229,8 +236,10 @@ export function PlayScreen({
       {isCardCountPickerOpen && (
         <CardCountPicker
           cardNoun={cardNoun}
-          minCount={minCardCount}
-          maxCount={totalCardCount}
+          minCount={isWordDeck ? WORD_ROUND_MIN_COUNT : minCardCount}
+          maxCount={isWordDeck ? WORD_ROUND_MAX_COUNT : totalCardCount}
+          defaultCount={totalCardCount}
+          allowMaxCount={isWordDeck}
           onPick={(cardCount) => {
             setIsCardCountPickerOpen(false);
             onChangeCardCount(cardCount);

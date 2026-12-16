@@ -2,14 +2,18 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SubjectMenu } from './components/SubjectMenu';
+import { HomeIconButton } from './components/HomeIconButton';
+import { SettingsMenu } from './components/SettingsMenu';
 import { DeckType, Subject } from './constants/decks';
 import { useSoundEffects } from './hooks/useSoundEffects';
 import { FinishScreen } from './screens/FinishScreen';
 import { PlayScreen } from './screens/PlayScreen';
 import { StartScreen } from './screens/StartScreen';
 import { commonStyles } from './styles/common.styles';
+import { topBarStyles } from './styles/settingsMenu.styles';
 import { WORD_ROUND_DEFAULT_COUNT } from './constants/sightWords';
 import {
+  drawWords,
   getCardsForDeck,
   getMissedCardsInOrder,
   getSubjectOption,
@@ -31,6 +35,8 @@ export function Game() {
   // On: missed cards go to the back of the deck. Off: each card shows once and the score is tallied.
   const [isAutoRedoEnabled, setIsAutoRedoEnabled] = useState(false);
   const [isSoundEnabled, setIsSoundEnabled] = useState(false);
+  // True once the current screen scrolls, so the top bar shows its background.
+  const [isScrolled, setIsScrolled] = useState(false);
   // The cards in this round, in deck order, and the ones missed when auto-redo is off.
   const [roundCards, setRoundCards] = useState<string[]>([]);
   // The full deck the round came from, kept for the results grid. A retry round keeps
@@ -70,6 +76,7 @@ export function Game() {
     setSkippedCards([]);
     setEndedEarlyFromCount(null);
     setPausedAt(null);
+    setIsScrolled(false);
     setRoundStartTime(Date.now());
     setCurrentScreen('play');
   };
@@ -124,6 +131,21 @@ export function Game() {
     setSkippedCards([...skippedCards, ...droppedCards]);
   };
 
+  // Word rounds resize from the counter's picker: fewer drops unplayed cards, more
+  // deals new ones from the deck's session queue. Either way the pick sticks for
+  // later rounds.
+  const changeWordRoundCount = (newCardCount: number) => {
+    setWordRoundCount(newCardCount);
+    if (newCardCount < roundCards.length) {
+      shortenRound(newCardCount);
+    } else if (newCardCount > roundCards.length) {
+      const extraCards = drawWords(deckType, newCardCount - roundCards.length);
+      setRoundCards([...roundCards, ...extraCards]);
+      setRemainingCards([...remainingCards, ...shuffled(extraCards)]);
+      setDeckCards([...deckCards, ...extraCards]);
+    }
+  };
+
   const pauseRound = () => setPausedAt(Date.now());
   const resumeRound = () => {
     if (pausedAt === null) return;
@@ -131,7 +153,10 @@ export function Game() {
     setPausedAt(null);
   };
 
-  const goHome = () => setCurrentScreen('start');
+  const goHome = () => {
+    setIsScrolled(false);
+    setCurrentScreen('start');
+  };
 
   // Picking a subject from any screen ends the round and shows that subject's decks.
   const selectSubject = (selectedSubject: Subject) => {
@@ -149,20 +174,15 @@ export function Game() {
       <View style={commonStyles.fill}>
         {currentScreen === 'start' && (
           <StartScreen
-            onHome={goHome}
             subject={subject}
-            onSelectDeck={(selectedDeckType, cardCount) => startRound(selectedDeckType, undefined, cardCount)}
-            isTimedModeEnabled={isTimedModeEnabled}
-            onTimedModeChange={setIsTimedModeEnabled}
-            isAutoRedoEnabled={isAutoRedoEnabled}
-            onAutoRedoChange={setIsAutoRedoEnabled}
-            isSoundEnabled={isSoundEnabled}
-            onSoundChange={setIsSoundEnabled}
+            onSelectDeck={(selectedDeckType) => startRound(selectedDeckType)}
+            onScrollChange={setIsScrolled}
           />
         )}
         {currentScreen === 'play' && remainingCards.length > 0 && (
           <PlayScreen
             cardNoun={cardNoun}
+            isWordDeck={isWordDeck(deckType)}
             remainingCards={remainingCards}
             totalCardCount={roundCards.length}
             roundStartTime={isTimedModeEnabled ? roundStartTime : null}
@@ -178,7 +198,9 @@ export function Game() {
             onPause={pauseRound}
             onResume={resumeRound}
             onEndEarly={endRoundEarly}
-            onChangeCardCount={shortenRound}
+            onChangeCardCount={(newCardCount) =>
+              isWordDeck(deckType) ? changeWordRoundCount(newCardCount) : shortenRound(newCardCount)
+            }
             onHome={goHome}
           />
         )}
@@ -195,8 +217,24 @@ export function Game() {
             onPlayAgain={() => startRound(deckType)}
             onPracticeMissed={() => startRound(deckType, getMissedCardsInOrder(roundCards, missedCards))}
             onHome={goHome}
+            onScrollChange={setIsScrolled}
           />
         )}
+        {/* Home, settings, and the subject menu share one bar. Its background only
+            appears once the screen scrolls, so at rest the icons float over the page
+            and scrolled content flows underneath it. */}
+        <View pointerEvents="box-none" style={[topBarStyles.bar, isScrolled && topBarStyles.barScrolled]}>
+          <HomeIconButton onPress={goHome} />
+          <SettingsMenu
+            cardNoun={cardNoun}
+            isTimedModeEnabled={isTimedModeEnabled}
+            onTimedModeChange={setIsTimedModeEnabled}
+            isAutoRedoEnabled={isAutoRedoEnabled}
+            onAutoRedoChange={setIsAutoRedoEnabled}
+            isSoundEnabled={isSoundEnabled}
+            onSoundChange={setIsSoundEnabled}
+          />
+        </View>
         <SubjectMenu selectedSubject={subject} onSelectSubject={selectSubject} />
       </View>
     </View>

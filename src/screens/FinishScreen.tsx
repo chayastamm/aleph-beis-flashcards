@@ -4,12 +4,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Confetti } from '../components/Confetti';
 import { RectanglePlaceholderMark } from '../components/RectanglePlaceholderMark';
 import { GlowPressable } from '../components/GlowPressable';
-import { HomeIconButton } from '../components/HomeIconButton';
 import { DeckType } from '../constants/decks';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { finishScreenStyles } from '../styles/finishScreen.styles';
-import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
 import { formatElapsedDuration, getCompletionCards, getFlashcardTextColor, getRectanglePlaceholderMark, getTextColorOn, hasHebrewText, isStandaloneMark, isWordDeck } from '../utils';
 
 export function FinishScreen({
@@ -24,6 +22,7 @@ export function FinishScreen({
   onPlayAgain,
   onPracticeMissed,
   onHome,
+  onScrollChange,
 }: {
   // Plural word for the cards, e.g. "letters" or "words".
   cardNoun: string;
@@ -44,6 +43,8 @@ export function FinishScreen({
   onPlayAgain: () => void;
   onPracticeMissed: () => void;
   onHome: () => void;
+  // Reports whether the results are scrolled, so the top bar can show its background.
+  onScrollChange?: (isScrolled: boolean) => void;
 }) {
   const roundCardCount = roundCards.length;
   const isHebrewDeck = deckCards.some(hasHebrewText);
@@ -61,8 +62,11 @@ export function FinishScreen({
   return (
     <View style={commonStyles.fill}>
       <Confetti />
-      <HomeIconButton onPress={onHome} style={homeIconButtonStyles.topLeftCorner} />
-      <ScrollView contentContainerStyle={finishScreenStyles.scrollContent}>
+      <ScrollView
+        contentContainerStyle={finishScreenStyles.scrollContent}
+        onScroll={(event) => onScrollChange?.(event.nativeEvent.contentOffset.y > 8)}
+        scrollEventThrottle={32}
+      >
         <Animated.Text
           style={[
             finishScreenStyles.trophy,

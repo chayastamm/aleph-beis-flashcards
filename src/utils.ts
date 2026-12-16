@@ -60,9 +60,49 @@ function lettersWithRandomNekudos(): string[] {
   return HEBREW_BASIC_LETTERS.map((letter) => applyNekudah(letter, marks[Math.floor(Math.random() * marks.length)]));
 }
 
-// A fresh random sample of longer words each round; callers keep the result for the round.
-function randomLongerWords(): string[] {
-  return shuffled(LONGER_WORDS).slice(0, LONGER_WORDS_ROUND_SIZE);
+// Per Chaya: each word length deals from a session-long shuffled queue of its full
+// word list, so back-to-back rounds never repeat a word. A queue is mixed on first
+// use and again when the app reloads (fresh module state) or when it runs out; a
+// re-mix mid-round leaves out the words already dealt into that round.
+const wordQueues = new Map<DeckType, { cards: string[]; next: number }>();
+
+function getWordPoolForDeck(deckType: DeckType): string[] {
+  switch (deckType) {
+    case 'wordsTwoLetters':
+      return TWO_LETTER_WORDS;
+    case 'wordsThreeLetters':
+      return THREE_LETTER_WORDS;
+    case 'wordsFourLetters':
+      return FOUR_LETTER_WORDS;
+    case 'wordsFiveLetters':
+      return FIVE_LETTER_WORDS;
+    case 'wordsLonger':
+      return LONGER_WORDS;
+    default:
+      return [];
+  }
+}
+
+// Deals up to count words from the deck's session queue, continuing where the last
+// round left off.
+export function drawWords(deckType: DeckType, count: number): string[] {
+  const pool = getWordPoolForDeck(deckType);
+  let queue = wordQueues.get(deckType);
+  if (!queue) {
+    queue = { cards: shuffled(pool), next: 0 };
+    wordQueues.set(deckType, queue);
+  }
+  const target = Math.min(count, pool.length);
+  const drawn: string[] = [];
+  while (drawn.length < target) {
+    if (queue.next >= queue.cards.length) {
+      queue.cards = shuffled(pool.filter((word) => !drawn.includes(word)));
+      queue.next = 0;
+    }
+    drawn.push(queue.cards[queue.next]);
+    queue.next += 1;
+  }
+  return drawn;
 }
 
 // The Short Words and Long Words menus show only the right-count on the results
@@ -79,12 +119,10 @@ export function isWordDeck(deckType: DeckType): boolean {
   return WORD_DECK_TYPES.has(deckType);
 }
 
-// The words a word round deals: a fresh random sample of cardCount from the deck's
-// full list. Random Longer samples from the whole longer-word pool, so a round can
-// exceed the 15 its fixed sample deals.
+// The words a word round deals: the next cardCount words from the deck's session
+// queue, so rounds in one session never repeat a word.
 export function getWordCardsForRound(deckType: DeckType, cardCount: number): string[] {
-  const pool = deckType === 'wordsLonger' ? LONGER_WORDS : getCardsForDeck(deckType);
-  return shuffled(pool).slice(0, Math.min(cardCount, pool.length));
+  return drawWords(deckType, cardCount);
 }
 
 // The standalone-nekudah card a Letters with Nekudos menu button shows, exactly
@@ -122,7 +160,7 @@ export function getCardsForDeck(deckType: DeckType): string[] {
     case 'wordsFiveLetters':
       return FIVE_LETTER_WORDS;
     case 'wordsLonger':
-      return randomLongerWords();
+      return drawWords('wordsLonger', LONGER_WORDS_ROUND_SIZE);
   }
 }
 

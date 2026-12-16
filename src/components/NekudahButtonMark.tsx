@@ -19,10 +19,14 @@ const BUTTON_VERTICAL_PADDING = 28;
 const ORIGINAL_MARK_AREA_HEIGHT = 84 / CARD_ASPECT_RATIO;
 const MARK_AREA_HEIGHT = 0.6 * (ORIGINAL_MARK_AREA_HEIGHT + BUTTON_VERTICAL_PADDING) - BUTTON_VERTICAL_PADDING;
 const MARK_REFERENCE_CARD_WIDTH = MARK_AREA_HEIGHT * CARD_ASPECT_RATIO;
+// Chaya wants the button glyphs 25% bigger than the card-proportioned layout gives.
+const GLYPH_SCALE = 1.25;
 
 export function NekudahButtonMark({ card, color }: { card: string; color: string }) {
   const rectangleMark = getRectanglePlaceholderMark(card);
   const layout = getStandaloneMarkLayout(card, MARK_REFERENCE_CARD_WIDTH);
+  const glyphFontSize = layout ? layout.fontSize * GLYPH_SCALE : 0;
+  const glyphLineHeight = layout ? layout.lineHeight * GLYPH_SCALE : 0;
   return (
     <View
       style={{
@@ -37,7 +41,7 @@ export function NekudahButtonMark({ card, color }: { card: string; color: string
         <RectanglePlaceholderMark
           mark={rectangleMark}
           color={color}
-          height={MARK_REFERENCE_CARD_WIDTH * RECTANGLE_PLACEHOLDER_HEIGHT_TO_SURFACE_WIDTH}
+          height={MARK_REFERENCE_CARD_WIDTH * RECTANGLE_PLACEHOLDER_HEIGHT_TO_SURFACE_WIDTH * GLYPH_SCALE}
         />
       ) : layout ? (
         // Absolutely positioned: the mark's line box is twice the button's height, and a
@@ -48,14 +52,14 @@ export function NekudahButtonMark({ card, color }: { card: string; color: string
             position: 'absolute',
             left: 0,
             right: 0,
-            top: MARK_AREA_HEIGHT / 2 - layout.lineHeight / 2,
+            top: MARK_AREA_HEIGHT / 2 - glyphLineHeight / 2,
             fontFamily: FLASHCARD_FONT_FAMILY,
             includeFontPadding: false,
             color,
-            fontSize: layout.fontSize,
-            lineHeight: layout.lineHeight,
+            fontSize: glyphFontSize,
+            lineHeight: glyphLineHeight,
             textAlign: 'center',
-            transform: [{ translateX: layout.translateX }, { translateY: layout.translateY }],
+            transform: [{ translateX: layout.translateX * GLYPH_SCALE }, { translateY: layout.translateY * GLYPH_SCALE }],
           }}
         >
           {card}
