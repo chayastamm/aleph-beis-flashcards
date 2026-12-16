@@ -125,6 +125,11 @@ export function getWordCardsForRound(deckType: DeckType, cardCount: number): str
   return drawWords(deckType, cardCount);
 }
 
+// Test hook: clears the session queues as if the app had reloaded.
+export function resetWordQueues(): void {
+  wordQueues.clear();
+}
+
 // The standalone-nekudah card a Letters with Nekudos menu button shows, exactly
 // as the nekudos flashcards draw it: combining marks on the invisible no-break-
 // space carrier, shuruk and vav cholam as their vav forms. Null for decks that

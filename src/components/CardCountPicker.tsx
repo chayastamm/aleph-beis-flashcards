@@ -90,7 +90,11 @@ export function CardCountPicker({
               ))}
             </View>
           )}
-          <Text style={cardCountPickerStyles.hint}>The rest are skipped at random.</Text>
+          <Text style={cardCountPickerStyles.hint}>
+            {allowMaxCount
+              ? `More ${cardNoun} join the round; fewer are skipped at random.`
+              : 'The rest are skipped at random.'}
+          </Text>
           <View style={cardCountPickerStyles.actions}>
             <GlowPressable
               onPress={onClose}

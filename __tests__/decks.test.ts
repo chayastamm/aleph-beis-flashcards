@@ -24,6 +24,7 @@ import {
   getStandaloneNekudahForDeck,
   getWordCardsForRound,
   isWordDeck,
+  resetWordQueues,
 } from '../src/utils';
 
 // Vowel points, dagesh and the shin/sin dots: everything that is not a letter.
@@ -129,6 +130,10 @@ describe('word lists', () => {
     ['longer', LONGER_WORDS, 6, 20],
   ];
 
+  test.each(buckets)('%s has 100 words', (_name, words) => {
+    expect(words).toHaveLength(100);
+  });
+
   test.each(buckets)('%s words are Hebrew only, with the right letter count', (_name, words, min, max) => {
     for (const word of words) {
       expect(word).toMatch(/^[א-ת֑-ׇ]+$/);
@@ -177,6 +182,24 @@ describe('word round sampling', () => {
   test('a Random Longer round can exceed the 15-word sample it deals by default', () => {
     expect(getCardsForDeck('wordsLonger')).toHaveLength(LONGER_WORDS_ROUND_SIZE);
     expect(getWordCardsForRound('wordsLonger', WORD_ROUND_MAX_COUNT)).toHaveLength(WORD_ROUND_MAX_COUNT);
+  });
+
+  test('back-to-back rounds deal different words until the list runs out', () => {
+    // 100 words at 30 a round: three rounds stay disjoint.
+    resetWordQueues();
+    const rounds = [0, 1, 2].map(() => getWordCardsForRound('wordsLonger', WORD_ROUND_MAX_COUNT));
+    const dealt = rounds.flat();
+    expect(dealt).toHaveLength(90);
+    expect(new Set(dealt).size).toBe(90);
+  });
+
+  test('the queue re-mixes without repeating within one round when the list runs out', () => {
+    // Four rounds of 30 need a re-mix; each round on its own stays unique.
+    resetWordQueues();
+    const rounds = [0, 1, 2, 3].map(() => getWordCardsForRound('wordsTwoLetters', WORD_ROUND_MAX_COUNT));
+    for (const round of rounds) {
+      expect(new Set(round).size).toBe(WORD_ROUND_MAX_COUNT);
+    }
   });
 });
 
