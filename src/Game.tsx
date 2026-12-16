@@ -226,6 +226,7 @@ export function Game() {
         <View pointerEvents="box-none" style={[topBarStyles.bar, isScrolled && topBarStyles.barScrolled]}>
           <HomeIconButton onPress={goHome} />
           <SettingsMenu
+            key={currentScreen}
             cardNoun={cardNoun}
             isTimedModeEnabled={isTimedModeEnabled}
             onTimedModeChange={setIsTimedModeEnabled}
