@@ -10,8 +10,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.cstamm.abccards",
-      "versionCode": 1,
+      "package": "com.cstamm.kriahcards",
       "adaptiveIcon": {
         "backgroundColor": "#F8F9FA",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -54,11 +53,6 @@
           "enableBackgroundRecording": false
         }
       ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "68da73c2-0d32-4d9c-9fe7-6269e4d69aaf"
-      }
-    }
+    ]
   }
 }
