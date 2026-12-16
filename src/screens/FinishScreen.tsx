@@ -10,7 +10,7 @@ import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { finishScreenStyles } from '../styles/finishScreen.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
-import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getFlashcardTextColor, getRectanglePlaceholderMark, getTextColorOn, hasHebrewText, isStandaloneMark, isWordDeck } from '../utils';
+import { formatElapsedDuration, getCompletionCards, getFlashcardTextColor, getRectanglePlaceholderMark, getTextColorOn, hasHebrewText, isStandaloneMark, isWordDeck } from '../utils';
 
 export function FinishScreen({
   cardNoun,
@@ -97,11 +97,11 @@ export function FinishScreen({
               {getCompletionCards(deckCards, skippedCards).map((card) => {
                 const isMissed = missedCards.includes(card);
                 const rectanglePlaceholderMark = getRectanglePlaceholderMark(card);
-                const chipTextColor = getFlashcardTextColor(card, isMissed ? COLORS.red : COLORS.green);
+                const chipTextColor = getFlashcardTextColor();
                 return (
                   <View
                     key={card}
-                    accessibilityLabel={`${getCardDisplayName(card)}, ${isMissed ? 'wrong' : 'right'}`}
+                    accessibilityLabel={`${card}, ${isMissed ? 'wrong' : 'right'}`}
                     style={[
                       finishScreenStyles.cardResultChip,
                       isMissed ? finishScreenStyles.missedChip : finishScreenStyles.correctChip,
@@ -121,7 +121,7 @@ export function FinishScreen({
                           isStandaloneMark(card) && finishScreenStyles.standaloneMarkChipText,
                         ]}
                       >
-                        {getCardDisplayName(card)}
+                        {card}
                       </Text>
                     )}
                     <Ionicons name={isMissed ? 'close' : 'checkmark'} size={16} color={chipTextColor} />

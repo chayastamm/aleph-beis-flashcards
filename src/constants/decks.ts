@@ -1,4 +1,3 @@
-import { ImageSourcePropType } from 'react-native';
 import { COLORS } from './theme';
 
 // Each entry is one card. Keep combining dots attached to their letters.
@@ -23,7 +22,7 @@ export const NEKUDAH_MARKS = {
 } as const;
 
 // What the flashcards teach, picked from the home-screen menu.
-export type Subject = 'letters' | 'numbers' | 'shapes' | 'colors' | 'sightWords';
+export type Subject = 'letters' | 'nekudos' | 'lettersNekudos' | 'shortWords' | 'longWords';
 
 export type DeckType =
   | 'hebrewBasic'
@@ -46,10 +45,6 @@ export type DeckType =
   | 'lettersNekudosChatafSegol'
   | 'lettersNekudosChatafKamatz'
   | 'lettersNekudosRandom'
-  | 'shapesEasy'
-  | 'shapesHard'
-  | 'colorsBasic'
-  | 'colorsOther'
   | 'wordsTwoLetters'
   | 'wordsThreeLetters'
   | 'wordsFourLetters'
@@ -70,12 +65,7 @@ export type SubjectOption = {
   menuLabel: string;
   // Plural noun used in on-screen text, e.g. "You did all 26 letters!".
   cardNoun: string;
-  // Null when the logo is drawn in code instead (see SubjectLogo). All five
-  // subjects use drawn logos now; the field stays for saved image logos.
-  logo: ImageSourcePropType | null;
   deckOptions: DeckOption[];
-  // Decks with a toggle on the card that shows and hides its name.
-  answerToggleDeckTypes?: DeckType[];
 };
 
 export const SUBJECT_OPTIONS: SubjectOption[] = [
@@ -83,7 +73,6 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     subject: 'letters',
     menuLabel: 'Letters',
     cardNoun: 'letters',
-    logo: null,
     deckOptions: [
       {
         deckType: 'hebrewBasic',
@@ -109,10 +98,9 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     ],
   },
   {
-    subject: 'numbers',
+    subject: 'nekudos',
     menuLabel: 'Nekudos',
     cardNoun: 'nekudos',
-    logo: null,
     // Text labels only, no nekudah preview glyphs, per Chaya.
     deckOptions: [
       { deckType: 'nekudosEasy', label: 'Easy', accessibilityLabel: 'Easy Nekudos', color: COLORS.red },
@@ -121,10 +109,9 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     ],
   },
   {
-    subject: 'shapes',
+    subject: 'lettersNekudos',
     menuLabel: 'Letters with Nekudos',
     cardNoun: 'letters',
-    logo: null,
     // One deck per nekudah, then a deck that assigns a random nekudah to each letter.
     // Text labels only, no nekudah preview glyphs, per Chaya.
     deckOptions: [
@@ -145,20 +132,18 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     ],
   },
   {
-    subject: 'colors',
+    subject: 'shortWords',
     menuLabel: 'Short Words',
     cardNoun: 'words',
-    logo: null,
     deckOptions: [
       { deckType: 'wordsTwoLetters', label: 'Two Letters', accessibilityLabel: 'Two-letter words', color: COLORS.red },
       { deckType: 'wordsThreeLetters', label: 'Three Letters', accessibilityLabel: 'Three-letter words', color: COLORS.blue },
     ],
   },
   {
-    subject: 'sightWords',
+    subject: 'longWords',
     menuLabel: 'Long Words',
     cardNoun: 'words',
-    logo: null,
     deckOptions: [
       { deckType: 'wordsFourLetters', label: 'Four Letters', accessibilityLabel: 'Four-letter words', color: COLORS.red },
       { deckType: 'wordsFiveLetters', label: 'Five Letters', accessibilityLabel: 'Five-letter words', color: COLORS.blue },

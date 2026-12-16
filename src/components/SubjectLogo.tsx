@@ -23,9 +23,9 @@ export function SubjectLogo({ subject, style }: { subject: Subject; style?: Styl
 
 function DrawnLogo({ subject }: { subject: Subject }) {
   if (subject === 'letters') return <LettersLogo />;
-  if (subject === 'numbers') return <NekudosLogo />;
-  if (subject === 'shapes') return <LettersWithNekudosLogo />;
-  if (subject === 'colors') return <ShortWordLogo />;
+  if (subject === 'nekudos') return <NekudosLogo />;
+  if (subject === 'lettersNekudos') return <LettersWithNekudosLogo />;
+  if (subject === 'shortWords') return <ShortWordLogo />;
   return <LongWordsLogo />;
 }
 

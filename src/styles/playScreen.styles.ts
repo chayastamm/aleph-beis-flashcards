@@ -59,20 +59,6 @@ export const playScreenStyles = StyleSheet.create({
   },
   cardText: { fontFamily: FLASHCARD_FONT_FAMILY, includeFontPadding: false },
   // Pinned to the bottom of the card so the drawing above it doesn't move when the name appears.
-  revealedCardName: { position: 'absolute', bottom: 16, fontFamily: FLASHCARD_FONT_FAMILY },
-  answerToggle: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.white,
-    borderWidth: 2,
-    borderColor: COLORS.ink,
-  },
 
   footer: {
     flexDirection: 'row',

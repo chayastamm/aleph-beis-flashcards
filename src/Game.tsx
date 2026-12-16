@@ -9,7 +9,6 @@ import { PlayScreen } from './screens/PlayScreen';
 import { StartScreen } from './screens/StartScreen';
 import { commonStyles } from './styles/common.styles';
 import {
-  doesDeckHaveAnswerToggle,
   getCardsForDeck,
   getMissedCardsInOrder,
   getSubjectOption,
@@ -153,7 +152,6 @@ export function Game() {
             totalCardCount={roundCards.length}
             roundStartTime={isTimedModeEnabled ? roundStartTime : null}
             pausedAt={pausedAt}
-            hasAnswerToggle={doesDeckHaveAnswerToggle(deckType)}
             onGotIt={() => {
               playDing();
               removeTopCard();

@@ -3,30 +3,23 @@ import { Animated, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CardCountPicker } from '../components/CardCountPicker';
-import { ColorCardFill } from '../components/ColorCardFill';
 import { ElapsedTimer } from '../components/ElapsedTimer';
 import { GlowPressable } from '../components/GlowPressable';
 import { HomeIconButton } from '../components/HomeIconButton';
 import { RectanglePlaceholderMark } from '../components/RectanglePlaceholderMark';
-import { ShapeDrawing } from '../components/ShapeDrawing';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { playScreenStyles } from '../styles/playScreen.styles';
 import {
   getCardColor,
-  getCardDisplayName,
   getCardSize,
   getCardTextSize,
   getFlashcardTextColor,
   getRectanglePlaceholderMark,
   getStandaloneMarkLayout,
   getTextColorOn,
-  isColorCard,
-  isShapeCard,
 } from '../utils';
 
-const SHAPE_SIZE_TO_CARD_WIDTH = 0.78;
-const REVEALED_NAME_SIZE_TO_CARD_WIDTH = 0.14;
 const RECTANGLE_PLACEHOLDER_HEIGHT_TO_CARD_WIDTH = 0.75;
 
 export function PlayScreen({
@@ -35,7 +28,6 @@ export function PlayScreen({
   totalCardCount,
   roundStartTime,
   pausedAt,
-  hasAnswerToggle,
   onGotIt,
   onTryAgain,
   onPause,
@@ -52,8 +44,6 @@ export function PlayScreen({
   roundStartTime: number | null;
   // When the timed round was paused, or null while it's running.
   pausedAt: number | null;
-  // Shows a button on the card that shows and hides its name.
-  hasAnswerToggle: boolean;
   onGotIt: () => void;
   onTryAgain: () => void;
   onPause: () => void;
@@ -64,7 +54,7 @@ export function PlayScreen({
 }) {
   const currentCard = remainingCards[0];
   const cardColor = getCardColor(currentCard);
-  const cardTextColor = getFlashcardTextColor(currentCard, cardColor);
+  const cardTextColor = getFlashcardTextColor();
   const completedCardCount = totalCardCount - remainingCards.length;
   const isPaused = roundStartTime !== null && pausedAt !== null;
   // The round can shrink down to the cards already done plus the one showing.
@@ -72,9 +62,6 @@ export function PlayScreen({
   const canPickFewerCards = minCardCount < totalCardCount;
   const [isCardCountPickerOpen, setIsCardCountPickerOpen] = useState(false);
   const cardEntrance = useState(() => new Animated.Value(0))[0];
-  // The deck array the name was revealed for, so each new card (a new array on every tap) starts hidden.
-  const [revealedForCards, setRevealedForCards] = useState<string[] | null>(null);
-  const isCardNameRevealed = revealedForCards === remainingCards;
 
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const safeAreaInsets = useSafeAreaInsets();
@@ -175,11 +162,7 @@ export function PlayScreen({
             },
           ]}
         >
-          {isColorCard(currentCard) ? (
-            <ColorCardFill colorCard={currentCard} />
-          ) : isShapeCard(currentCard) ? (
-            <ShapeDrawing shape={currentCard} size={cardSize.width * SHAPE_SIZE_TO_CARD_WIDTH} />
-          ) : rectanglePlaceholderMark ? (
+          {rectanglePlaceholderMark ? (
             <RectanglePlaceholderMark
               mark={rectanglePlaceholderMark}
               color={cardTextColor}
@@ -206,29 +189,6 @@ export function PlayScreen({
             >
               {currentCard}
             </Text>
-          )}
-          {isCardNameRevealed && (
-            <Text
-              style={[
-                playScreenStyles.revealedCardName,
-                {
-                  color: cardTextColor,
-                  fontSize: cardSize.width * REVEALED_NAME_SIZE_TO_CARD_WIDTH,
-                },
-              ]}
-            >
-              {getCardDisplayName(currentCard)}
-            </Text>
-          )}
-          {hasAnswerToggle && (
-            <GlowPressable
-              onPress={() => setRevealedForCards(isCardNameRevealed ? null : remainingCards)}
-              accessibilityLabel={isCardNameRevealed ? 'Hide answer' : 'Show answer'}
-              glowColor={COLORS.ink}
-              style={playScreenStyles.answerToggle}
-            >
-              <Ionicons name={isCardNameRevealed ? 'eye-off' : 'eye'} size={26} color={COLORS.ink} />
-            </GlowPressable>
           )}
         </Animated.View>
         )}

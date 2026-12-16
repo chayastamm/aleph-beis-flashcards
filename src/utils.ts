@@ -1,6 +1,4 @@
 import { DeckType, Subject, SUBJECT_OPTIONS, SubjectOption, HEBREW_BASIC_LETTERS, HEBREW_ENDING_LETTERS, NEKUDOS_EASY, NEKUDOS_HARD, NEKUDAH_MARKS } from './constants/decks';
-import { COLOR_CARD_FILLS, ColorCardName, OTHER_COLOR_CARDS, BASIC_COLOR_CARDS } from './constants/colorCards';
-import { EASY_SHAPES, HARD_SHAPES, ShapeName } from './constants/shapes';
 import {
   FIVE_LETTER_WORDS,
   FOUR_LETTER_WORDS,
@@ -97,14 +95,6 @@ export function getCardsForDeck(deckType: DeckType): string[] {
       return NEKUDOS_HARD;
     case 'nekudosAll':
       return [...NEKUDOS_EASY, ...NEKUDOS_HARD];
-    case 'shapesEasy':
-      return EASY_SHAPES;
-    case 'shapesHard':
-      return HARD_SHAPES;
-    case 'colorsBasic':
-      return BASIC_COLOR_CARDS;
-    case 'colorsOther':
-      return OTHER_COLOR_CARDS;
     case 'wordsTwoLetters':
       return TWO_LETTER_WORDS;
     case 'wordsThreeLetters':
@@ -116,18 +106,6 @@ export function getCardsForDeck(deckType: DeckType): string[] {
     case 'wordsLonger':
       return randomLongerWords();
   }
-}
-
-const ALL_SHAPES = new Set<string>([...EASY_SHAPES, ...HARD_SHAPES]);
-
-// Shape cards are stored by shape name, e.g. "circle"; every other card is the text it shows.
-export function isShapeCard(card: string): card is ShapeName {
-  return ALL_SHAPES.has(card);
-}
-
-// Color cards are stored by color name, e.g. "purple".
-export function isColorCard(card: string): card is ColorCardName {
-  return Object.hasOwn(COLOR_CARD_FILLS, card);
 }
 
 export function hasHebrewText(text: string): boolean {
@@ -225,16 +203,6 @@ export function getCompletionCards(deckCards: string[], skippedCards: string[]):
     : shown;
 }
 
-// The name shown for a card in labels and results, e.g. "Circle" or "Purple"; letters and numbers show as-is.
-export function getCardDisplayName(card: string): string {
-  return isShapeCard(card) || isColorCard(card) ? card.charAt(0).toUpperCase() + card.slice(1) : card;
-}
-
-// Whether cards in this deck have a toggle that shows and hides their name.
-export function doesDeckHaveAnswerToggle(deckType: DeckType): boolean {
-  return SUBJECT_OPTIONS.some((option) => option.answerToggleDeckTypes?.includes(deckType));
-}
-
 // Keeps the round's deck order so a retry deck matches the results grid.
 export function getMissedCardsInOrder(roundCards: string[], missedCards: string[]): string[] {
   return roundCards.filter((card) => missedCards.includes(card));
@@ -257,33 +225,17 @@ export function getTextColorOn(backgroundColor: string): string {
 // Every card's text draws in ink. Measured against the four card colors, ink
 // averages 5.4:1 contrast across the deck backgrounds while white averages 2.6:1,
 // and one ink color reads calmer than a per-card white/black mix.
-export function getFlashcardTextColor(card: string, backgroundColor: string): string {
+export function getFlashcardTextColor(): string {
   return COLORS.ink;
 }
 
 // Numbers are keyed on their value; letters and shape names on their characters,
 // uppercased so "A" and "a" share a color.
 export function getCardColor(card: string): string {
-  // A color card is filled with the color it teaches.
-  if (isColorCard(card)) return COLOR_CARD_FILLS[card].color;
-  const colorKey = /^\d+$/.test(card)
-    ? Number(card)
-    : [...card.toUpperCase()].reduce((sum, character) => sum + character.charCodeAt(0), 0);
+  // Every card of a deck should not share a color, so the card's characters
+  // pick its color: changing one letter changes the color.
+  const colorKey = [...card].reduce((sum, character) => sum + character.charCodeAt(0), 0);
   return CARD_COLORS[colorKey % CARD_COLORS.length];
-}
-
-// SVG "points" for a regular polygon centered at (centerX, centerY), rotated by rotationDegrees.
-export function getRegularPolygonPoints(
-  sideCount: number,
-  centerX: number,
-  centerY: number,
-  radius: number,
-  rotationDegrees: number,
-): string {
-  return Array.from({ length: sideCount }, (_, index) => {
-    const angle = ((rotationDegrees + (360 / sideCount) * index - 90) * Math.PI) / 180;
-    return `${(centerX + radius * Math.cos(angle)).toFixed(1)},${(centerY + radius * Math.sin(angle)).toFixed(1)}`;
-  }).join(' ');
 }
 
 // SVG "points" for a five-pointed star, point up.
