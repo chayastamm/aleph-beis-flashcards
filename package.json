@@ -1,5 +1,5 @@
 {
-  "name": "abc-cards",
+  "name": "kriah-flashcards",
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {

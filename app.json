@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Learning Flashcards",
-    "slug": "abc-cards",
+    "name": "Kriah Flashcards",
+    "slug": "kriah-flashcards",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
