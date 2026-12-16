@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { Animated, ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Confetti } from '../components/Confetti';
-import { RectanglePlaceholderMark } from '../components/RectanglePlaceholderMark';
+import { StandaloneNekudah } from '../components/StandaloneNekudah';
 import { GlowPressable } from '../components/GlowPressable';
 import { DeckType } from '../constants/decks';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { finishScreenStyles } from '../styles/finishScreen.styles';
-import { formatElapsedDuration, getCompletionCards, getFlashcardTextColor, getRectanglePlaceholderMark, getTextColorOn, hasHebrewText, isStandaloneMark, isWordDeck } from '../utils';
+import { formatElapsedDuration, getCompletionCards, getFlashcardTextColor, getTextColorOn, hasHebrewText, isWordDeck } from '../utils';
 
 export function FinishScreen({
   cardNoun,
@@ -100,7 +100,7 @@ export function FinishScreen({
               <View style={[finishScreenStyles.cardResults, isHebrewDeck && finishScreenStyles.cardResultsRtl]}>
                 {getCompletionCards(deckCards, skippedCards).map((card) => {
                   const isMissed = missedCards.includes(card);
-                  const rectanglePlaceholderMark = getRectanglePlaceholderMark(card);
+                  const standaloneNekudah = cardNoun === 'nekudos';
                   const chipTextColor = getFlashcardTextColor();
                   return (
                     <View
@@ -111,18 +111,13 @@ export function FinishScreen({
                         isMissed ? finishScreenStyles.missedChip : finishScreenStyles.correctChip,
                       ]}
                     >
-                      {rectanglePlaceholderMark ? (
-                        <RectanglePlaceholderMark
-                          mark={rectanglePlaceholderMark}
-                          color={chipTextColor}
-                          height={18}
-                        />
+                      {standaloneNekudah ? (
+                        <StandaloneNekudah card={card} color={chipTextColor} size={22} />
                       ) : (
                         <Text
                           style={[
                             finishScreenStyles.cardResultText,
                             { color: chipTextColor },
-                            isStandaloneMark(card) && finishScreenStyles.standaloneMarkChipText,
                           ]}
                         >
                           {card}

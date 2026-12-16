@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CardCountPicker } from '../components/CardCountPicker';
 import { ElapsedTimer } from '../components/ElapsedTimer';
 import { GlowPressable } from '../components/GlowPressable';
-import { RectanglePlaceholderMark } from '../components/RectanglePlaceholderMark';
+import { StandaloneNekudah } from '../components/StandaloneNekudah';
 import { WORD_ROUND_MAX_COUNT, WORD_ROUND_MIN_COUNT } from '../constants/sightWords';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
@@ -15,9 +15,6 @@ import {
   getCardSize,
   getCardTextSize,
   getFlashcardTextColor,
-  getRectanglePlaceholderMark,
-  RECTANGLE_PLACEHOLDER_HEIGHT_TO_SURFACE_WIDTH,
-  getStandaloneMarkLayout,
   getTextColorOn,
 } from '../utils';
 
@@ -71,8 +68,7 @@ export function PlayScreen({
   const safeAreaInsets = useSafeAreaInsets();
   const cardSize = getCardSize(windowWidth, windowHeight, safeAreaInsets);
   const cardTextSize = getCardTextSize(currentCard, cardSize.width);
-  const standaloneMarkLayout = getStandaloneMarkLayout(currentCard, cardSize.width);
-  const rectanglePlaceholderMark = getRectanglePlaceholderMark(currentCard);
+  const showStandaloneNekudah = cardNoun === 'nekudos';
 
   // Animate each new card in. Keyed on the deck array (new on every tap), so a lone repeated card still animates.
   useEffect(() => {
@@ -168,30 +164,10 @@ export function PlayScreen({
             },
           ]}
         >
-          {rectanglePlaceholderMark ? (
-            <RectanglePlaceholderMark
-              mark={rectanglePlaceholderMark}
-              color={cardTextColor}
-              height={cardSize.width * RECTANGLE_PLACEHOLDER_HEIGHT_TO_SURFACE_WIDTH}
-            />
+          {showStandaloneNekudah ? (
+            <StandaloneNekudah card={currentCard} color={cardTextColor} size={cardSize.width * 0.9} />
           ) : (
-            <Text
-              style={[
-                playScreenStyles.cardText,
-                {
-                  color: cardTextColor,
-                  fontSize: standaloneMarkLayout?.fontSize ?? cardTextSize.fontSize,
-                  lineHeight: standaloneMarkLayout?.lineHeight ?? cardTextSize.lineHeight,
-                },
-                standaloneMarkLayout && {
-                  alignSelf: 'stretch',
-                  textAlign: 'center',
-                  transform: [
-                    { translateX: standaloneMarkLayout.translateX },
-                    { translateY: standaloneMarkLayout.translateY },
-                  ],
-                },
-              ]}
+            <Text style={[playScreenStyles.cardText, cardTextSize, { color: cardTextColor }]}
             >
               {currentCard}
             </Text>
