@@ -11,12 +11,13 @@ export const settingsMenuStyles = StyleSheet.create({
   // so a tap anywhere else closes it. Rendered at the app root, not inside the bar.
   backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 12 },
   // Floats at the left edge of the screen, dropping from just under the top bar.
+  // Hugs its rows instead of filling a fixed width.
   menu: {
     position: 'absolute',
     top: TOP_BAR_HEIGHT + 4,
     left: SCREEN_EDGE_INSET,
     zIndex: 13,
-    minWidth: 320,
+    maxWidth: 360,
     paddingVertical: 4,
   },
   row: { paddingHorizontal: 12 },

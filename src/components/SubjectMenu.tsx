@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, Pressable, Text, View } from 'react-native';
+import { BackHandler, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Subject, SUBJECT_OPTIONS } from '../constants/decks';
 import { COLORS } from '../constants/theme';
 import { MENU_ICON_SQUARE_COLORS, subjectMenuStyles } from '../styles/subjectMenu.styles';
 import { GlowPressable } from './GlowPressable';
 import { SubjectLogo } from './SubjectLogo';
-
-const MENU_OPEN_DURATION_MS = 160;
 
 // iOS fires a synthetic click at the tap point right after touchend. Without this
 // guard the same tap toggles the menu twice: it flashes open, then instantly closes.
@@ -23,7 +21,6 @@ export function SubjectMenu({
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const safeAreaInsets = useSafeAreaInsets();
-  const menuOpenProgress = useState(() => new Animated.Value(0))[0];
   const lastToggleAt = useRef(0);
 
   const toggleMenu = () => {
@@ -32,17 +29,6 @@ export function SubjectMenu({
     lastToggleAt.current = now;
     setIsMenuOpen(!isMenuOpen);
   };
-
-  // Grow the menu out of the icon each time it opens.
-  useEffect(() => {
-    if (!isMenuOpen) return;
-    menuOpenProgress.setValue(0);
-    Animated.timing(menuOpenProgress, {
-      toValue: 1,
-      duration: MENU_OPEN_DURATION_MS,
-      useNativeDriver: true,
-    }).start();
-  }, [isMenuOpen, menuOpenProgress]);
 
   // Android's back button closes the open menu instead of leaving the app.
   useEffect(() => {
@@ -86,16 +72,7 @@ export function SubjectMenu({
           </View>
         </GlowPressable>
         {isMenuOpen && (
-          <Animated.View
-            accessibilityRole="menu"
-            style={[
-              subjectMenuStyles.menu,
-              {
-                opacity: menuOpenProgress,
-                transform: [{ scale: menuOpenProgress.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }],
-              },
-            ]}
-          >
+          <View accessibilityRole="menu" style={subjectMenuStyles.menu}>
             {SUBJECT_OPTIONS.map(({ subject, menuLabel }) => {
               const isSelected = subject === selectedSubject;
               return (
@@ -113,7 +90,7 @@ export function SubjectMenu({
                 </GlowPressable>
               );
             })}
-          </Animated.View>
+          </View>
         )}
       </View>
     </>

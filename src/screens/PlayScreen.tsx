@@ -234,7 +234,9 @@ export function PlayScreen({
       {isCardCountPickerOpen && (
         <CardCountPicker
           cardNoun={cardNoun}
-          minCount={isWordDeck ? WORD_ROUND_MIN_COUNT : minCardCount}
+          // Never fewer than the cards already played: word decks floor at their
+          // usual minimum or the played count, whichever is higher.
+          minCount={isWordDeck ? Math.max(WORD_ROUND_MIN_COUNT, minCardCount) : minCardCount}
           maxCount={isWordDeck ? WORD_ROUND_MAX_COUNT : totalCardCount}
           defaultCount={totalCardCount}
           allowMaxCount={isWordDeck}
