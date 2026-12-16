@@ -7,6 +7,7 @@ import { ColorCardFill } from '../components/ColorCardFill';
 import { ElapsedTimer } from '../components/ElapsedTimer';
 import { GlowPressable } from '../components/GlowPressable';
 import { HomeIconButton } from '../components/HomeIconButton';
+import { RectanglePlaceholderMark } from '../components/RectanglePlaceholderMark';
 import { ShapeDrawing } from '../components/ShapeDrawing';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
@@ -16,6 +17,7 @@ import {
   getCardDisplayName,
   getCardSize,
   getCardTextSize,
+  getRectanglePlaceholderMark,
   getStandaloneMarkLayout,
   getTextColorOn,
   isColorCard,
@@ -24,6 +26,7 @@ import {
 
 const SHAPE_SIZE_TO_CARD_WIDTH = 0.78;
 const REVEALED_NAME_SIZE_TO_CARD_WIDTH = 0.14;
+const RECTANGLE_PLACEHOLDER_HEIGHT_TO_CARD_WIDTH = 0.75;
 
 export function PlayScreen({
   cardNoun,
@@ -77,6 +80,7 @@ export function PlayScreen({
   const cardSize = getCardSize(windowWidth, windowHeight, safeAreaInsets);
   const cardTextSize = getCardTextSize(currentCard, cardSize.width);
   const standaloneMarkLayout = getStandaloneMarkLayout(currentCard, cardSize.width);
+  const rectanglePlaceholderMark = getRectanglePlaceholderMark(currentCard);
 
   // Animate each new card in. Keyed on the deck array (new on every tap), so a lone repeated card still animates.
   useEffect(() => {
@@ -174,6 +178,12 @@ export function PlayScreen({
             <ColorCardFill colorCard={currentCard} />
           ) : isShapeCard(currentCard) ? (
             <ShapeDrawing shape={currentCard} size={cardSize.width * SHAPE_SIZE_TO_CARD_WIDTH} />
+          ) : rectanglePlaceholderMark ? (
+            <RectanglePlaceholderMark
+              mark={rectanglePlaceholderMark}
+              color={cardTextColor}
+              height={cardSize.width * RECTANGLE_PLACEHOLDER_HEIGHT_TO_CARD_WIDTH}
+            />
           ) : (
             <Text
               style={[

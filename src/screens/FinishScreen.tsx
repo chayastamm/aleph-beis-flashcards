@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { Animated, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Confetti } from '../components/Confetti';
+import { RectanglePlaceholderMark } from '../components/RectanglePlaceholderMark';
 import { GlowPressable } from '../components/GlowPressable';
 import { HomeIconButton } from '../components/HomeIconButton';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { finishScreenStyles } from '../styles/finishScreen.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
-import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getTextColorOn, hasHebrewText, isStandaloneMark } from '../utils';
+import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getRectanglePlaceholderMark, getTextColorOn, hasHebrewText, isStandaloneMark } from '../utils';
 
 export function FinishScreen({
   cardNoun,
@@ -88,6 +89,7 @@ export function FinishScreen({
             <View style={[finishScreenStyles.cardResults, isHebrewDeck && finishScreenStyles.cardResultsRtl]}>
               {getCompletionCards(deckCards, skippedCards).map((card) => {
                 const isMissed = missedCards.includes(card);
+                const rectanglePlaceholderMark = getRectanglePlaceholderMark(card);
                 const chipTextColor = getTextColorOn(isMissed ? COLORS.red : COLORS.green);
                 return (
                   <View
@@ -98,15 +100,23 @@ export function FinishScreen({
                       isMissed ? finishScreenStyles.missedChip : finishScreenStyles.correctChip,
                     ]}
                   >
-                    <Text
-                      style={[
-                        finishScreenStyles.cardResultText,
-                        { color: chipTextColor },
-                        isStandaloneMark(card) && finishScreenStyles.standaloneMarkChipText,
-                      ]}
-                    >
-                      {getCardDisplayName(card)}
-                    </Text>
+                    {rectanglePlaceholderMark ? (
+                      <RectanglePlaceholderMark
+                        mark={rectanglePlaceholderMark}
+                        color={chipTextColor}
+                        height={18}
+                      />
+                    ) : (
+                      <Text
+                        style={[
+                          finishScreenStyles.cardResultText,
+                          { color: chipTextColor },
+                          isStandaloneMark(card) && finishScreenStyles.standaloneMarkChipText,
+                        ]}
+                      >
+                        {getCardDisplayName(card)}
+                      </Text>
+                    )}
                     <Ionicons name={isMissed ? 'close' : 'checkmark'} size={16} color={chipTextColor} />
                   </View>
                 );
