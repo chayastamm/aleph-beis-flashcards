@@ -100,6 +100,12 @@ export function hasHebrewText(text: string): boolean {
   return /\p{Script=Hebrew}/u.test(text);
 }
 
+// A nekudah on its invisible no-break-space carrier has no base glyph, so the
+// mark hangs low and off-center in its line box. Cards and chips nudge it back.
+export function isStandaloneMark(card: string): boolean {
+  return card.replace(/\p{Mark}/gu, '').trim() === '';
+}
+
 // Andika has no Hebrew glyphs. Use the flashcard typeface for Hebrew picker samples, too.
 export function getReaderFontFamily(text: string): string {
   return hasHebrewText(text) ? FLASHCARD_FONT_FAMILY : READER_FONT_FAMILY;

@@ -8,7 +8,7 @@ import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { finishScreenStyles } from '../styles/finishScreen.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
-import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getTextColorOn, hasHebrewText } from '../utils';
+import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getTextColorOn, hasHebrewText, isStandaloneMark } from '../utils';
 
 export function FinishScreen({
   cardNoun,
@@ -102,6 +102,7 @@ export function FinishScreen({
                       style={[
                         finishScreenStyles.cardResultText,
                         { color: chipTextColor },
+                        isStandaloneMark(card) && finishScreenStyles.standaloneMarkChipText,
                       ]}
                     >
                       {getCardDisplayName(card)}

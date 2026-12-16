@@ -30,6 +30,8 @@ export const finishScreenStyles = StyleSheet.create({
   correctChip: { backgroundColor: COLORS.green },
   missedChip: { backgroundColor: COLORS.red },
   cardResultText: { fontSize: 22, fontFamily: FLASHCARD_FONT_FAMILY },
+  // A lone nekudah sits at the bottom of its line box; lift it into the chip's middle.
+  standaloneMarkChipText: { transform: [{ translateY: -5 }] },
 
   practiceMissedButton: {
     flexDirection: 'row',
