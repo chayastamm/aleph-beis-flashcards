@@ -1,36 +1,52 @@
-// Real English words, grouped by length for the Short Words and Long Words menus.
-// Every word is a plain lowercase word with no punctuation.
+// Real Hebrew words with nekudos, grouped by letter count for the Short Words
+// and Long Words menus. Letter counts ignore the vowel points.
 
 export const TWO_LETTER_WORDS = [
-  'am', 'an', 'as', 'at', 'be', 'by', 'do', 'go', 'he', 'hi',
-  'if', 'in', 'is', 'it', 'me', 'my', 'no', 'of', 'oh', 'on',
-  'or', 'ox', 'so', 'to', 'up', 'us', 'we',
+  'אָב', 'אִם', 'אִי', 'אַך', 'אֶל',
+  'אֵת', 'בָּא', 'בֵּן', 'גַּם', 'דַּם',
+  'דַּע', 'זֶה', 'חַי', 'טַל', 'יָד',
+  'כִּי', 'לֹא', 'מַה', 'נָא', 'עַד',
+  'עָף', 'עֵז', 'פֹּה', 'צַד', 'קָם',
+  'קַר', 'רַב', 'רַק', 'שָׁם', 'שֵׁם',
 ];
 
 export const THREE_LETTER_WORDS = [
-  'and', 'the', 'you', 'she', 'are', 'was', 'see', 'can', 'has', 'had',
-  'big', 'cat', 'dog', 'sun', 'run', 'mom', 'dad', 'hat', 'box', 'car',
-  'red', 'ten', 'six', 'pig', 'cow', 'bed', 'cup', 'egg', 'fun', 'hot',
+  'אָבָּא', 'אִמָּא', 'אוֹר', 'אוֹת', 'בַּיִת',
+  'הוּא', 'הִיא', 'זֹאת', 'יוֹם', 'יֶלֶד',
+  'כֶּלֶב', 'מַיִם', 'מֶלֶךְ', 'סֵפֶר', 'סוּס',
+  'עַיִן', 'קוֹל', 'רֹאשׁ', 'שֶׁמֶשׁ', 'שָׁנָה',
+  'כּוֹס', 'רֶגֶל', 'אֹזֶן', 'אֹכֶל', 'אֶרֶץ',
+  'בֶּגֶד', 'גֶּשֶׁר', 'זְאֵב', 'חָלָב', 'לֶחֶם',
 ];
 
 export const FOUR_LETTER_WORDS = [
-  'what', 'when', 'here', 'come', 'some', 'were', 'have', 'like', 'said', 'they',
-  'this', 'that', 'with', 'from', 'went', 'play', 'jump', 'look', 'book', 'fish',
-  'hand', 'door', 'tree', 'milk', 'ball', 'game', 'good', 'help', 'love', 'make',
+  'יַלְדָּה', 'אָחוֹת', 'לַיְלָה', 'שָׁלוֹם', 'תַּפּוּחַ',
+  'בֵּיצָה', 'שֻׁלְחָן', 'צִפּוֹר', 'חַלּוֹן', 'תּוֹרָה',
+  'אַרְיֵה', 'כַּדּוּר', 'מוֹרָה', 'מַזְלֵג', 'סַכִּין',
+  'אוֹטוֹ', 'חָתוּל', 'עוּגָה', 'חֲלוֹם', 'אֶצְבַּע',
+  'מִסְפָּר', 'אַרְבַּע', 'עוֹלָם', 'כּוֹכָב', 'תְּפִלָּה',
+  'נְמָלָה', 'פַּרְפָּר', 'רַכֶּבֶת', 'מַחְשֵׁב', 'מִשְׂחָק',
 ];
 
 export const FIVE_LETTER_WORDS = [
-  'where', 'there', 'about', 'after', 'again', 'could', 'every', 'first', 'happy', 'house',
-  'never', 'other', 'right', 'their', 'these', 'think', 'three', 'today', 'under', 'water',
-  'world', 'would', 'write', 'green', 'apple', 'bread', 'chair', 'drink', 'smile', 'story',
+  'מַחְבֶּרֶת', 'מִטְרִיָּה', 'תַּלְמִיד', 'צְפַרְדֵּעַ', 'אוֹנִיָּה',
+  'תַּאֲרִיךְ', 'טֶלֶפוֹן', 'חֲדָשׁוֹת', 'סִפְרִיָּה', 'מִסְעָדָה',
+  'שׁוֹשַׁנָּה', 'מְדִינָה', 'מַעֲלִית', 'חֶשְׁבּוֹן', 'רַחֲמִים',
+  'תְּשׁוּבָה', 'תַּמּוּנָה', 'אֲרוּחָה', 'פְּרָחִים', 'אֲנָשִׁים',
+  'יְלָדִים', 'נְשָׁמוֹת', 'מִשְׁפָּחָה', 'דְּבָרִים', 'מַעֲשִׂים',
+  'בְּרָכוֹת', 'תְּפִלּוֹת', 'מִצְווֹת', 'יִשְׂרָאֵל', 'חֲנֻכִּיָּה',
 ];
 
 // Six letters and up. The Longer Words deck deals a fresh random sample each round.
 export const LONGER_WORDS = [
-  'because', 'little', 'people', 'school', 'mother', 'father', 'friend', 'family', 'morning', 'children',
-  'together', 'animal', 'birthday', 'breakfast', 'garden', 'window', 'yellow', 'purple', 'orange', 'teacher',
-  'picture', 'please', 'dinner', 'summer', 'winter', 'sister', 'brother', 'between', 'through', 'thought',
-  'beautiful', 'favorite', 'remember', 'tomorrow', 'elephant', 'butterfly', 'dinosaur', 'grandma', 'grandpa', 'outside',
+  'מִשְׁקָפַיִם', 'תַּרְנְגוֹל', 'תַּרְנְגֹלֶת', 'טֶלֶוִיזְיָה', 'מַדְרֵגוֹת',
+  'אַמְבַּטְיָה', 'מִסְפָּרִים', 'אוֹתִיּוֹת', 'בְּרֵאשִׁית', 'מִתְעוֹרֵר',
+  'אוֹהֲבִים', 'מְשַׂחֲקִים', 'לוֹמְדִים', 'כּוֹתְבִים', 'קוֹרְאִים',
+  'הוֹלְכִים', 'יוֹשְׁבִים', 'עוֹמְדִים', 'יְרוּשָׁלַיִם', 'אָמֵרִיקָה',
+  'תַּלְמִידִים', 'מַחְבְּרוֹת', 'עִפְּרוֹנוֹת', 'מְכוֹנִיּוֹת', 'צִיּוּרִים',
+  'אִינְטֶרְנֶט', 'מַחְשְׁבִים', 'מְסִיבּוֹת', 'צַדִּיקִים', 'פְּסוּקִים',
+  'טֶמְפֶּרָטוּרָה', 'מִסְעֲדוֹת', 'סִפְרִיּוֹת', 'טִיּוּלִים', 'שֻׁלְחָנוֹת',
+  'חֲלוֹנוֹת', 'מִשְׁפָּחוֹת', 'צִפּוֹרִים', 'תַּפּוּחִים', 'חֲתוּלִים',
 ];
 
 // How many longer words a Longer Words round deals.
