@@ -87,10 +87,9 @@ export function PlayScreen({
   return (
     <View style={commonStyles.fill}>
       <View style={playScreenStyles.header}>
-        <View style={playScreenStyles.headerSide} />
         {/* Tapping the counter lets the player choose how many cards to play. It is absolutely centered
-            inside the header's content box (below the icon bar): the sides would otherwise push it off
-            middle. box-none lets taps through to whatever sits beside it. */}
+            in the icon band: level with the home, settings, and menu icons above the progress bar.
+            box-none lets taps through to whatever sits beside it. */}
         <View pointerEvents="box-none" style={playScreenStyles.progressCenter}>
         <GlowPressable
           onPress={() => setIsCardCountPickerOpen(true)}
@@ -106,15 +105,13 @@ export function PlayScreen({
           {canChangeCardCount && <Ionicons name="chevron-down" size={18} color={COLORS.ink} />}
         </GlowPressable>
         </View>
-        <View style={[playScreenStyles.headerSide, playScreenStyles.headerRightSide]}>
-          {roundStartTime !== null && <ElapsedTimer roundStartTime={roundStartTime} pausedAt={pausedAt} />}
-        </View>
       </View>
       <View style={playScreenStyles.progressTrack}>
         <View
           style={[playScreenStyles.progressFill, { width: `${(completedCardCount / totalCardCount) * 100}%` }]}
         />
       </View>
+      {/* Pause on the left, the timer in the middle, End early on the right. */}
       <View style={playScreenStyles.subHeader}>
         {roundStartTime !== null ? (
           <GlowPressable
@@ -130,6 +127,7 @@ export function PlayScreen({
         ) : (
           <View />
         )}
+        {roundStartTime !== null && <ElapsedTimer roundStartTime={roundStartTime} pausedAt={pausedAt} />}
         <GlowPressable
           onPress={onEndEarly}
           accessibilityRole="button"

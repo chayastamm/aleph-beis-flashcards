@@ -191,30 +191,30 @@ export function getRectanglePlaceholderMark(card: string): 'chirik' | 'cholam' |
 // would anchor it: low and slightly left for the below-letter marks, high for
 // cholam. These per-mark layouts enlarge the mark and move its visible ink to
 // the middle of the card. Font size is a ratio of the card width; translations
-// are in em (fractions of the font size). Measured on the web build's Arimo.
+// are in em (fractions of the font size). Measured on the web build's David Libre.
 type StandaloneMarkSpec = { fontSizeToCardWidth: number; translateXEm: number; translateYEm: number };
 
-const DEFAULT_STANDALONE_MARK_SPEC: StandaloneMarkSpec = { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 };
+const DEFAULT_STANDALONE_MARK_SPEC: StandaloneMarkSpec = { fontSizeToCardWidth: 2, translateXEm: 0.075, translateYEm: -0.436 };
 
 // Keyed by the combining mark; the carrier is the same invisible space for all of them.
 const STANDALONE_MARK_SPECS: Readonly<Record<string, StandaloneMarkSpec>> = {
-  '\u05B8': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.46 }, // kamatz
-  '\u05B7': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.432 }, // pasach
-  '\u05B6': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // segol
+  '\u05B8': { fontSizeToCardWidth: 2, translateXEm: 0.095, translateYEm: -0.427 }, // kamatz
+  '\u05B7': { fontSizeToCardWidth: 2, translateXEm: 0.066, translateYEm: -0.381 }, // pasach
+  '\u05B6': { fontSizeToCardWidth: 2, translateXEm: 0.087, translateYEm: -0.436 }, // segol
   '\u05B4': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.476 }, // chirik
-  '\u05B5': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.476 }, // tzairai
+  '\u05B5': { fontSizeToCardWidth: 2, translateXEm: 0.087, translateYEm: -0.382 }, // tzairai
   '\u05B9': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: 0.4 }, // cholam
-  '\u05BB': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // kubutz
-  '\u05B0': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // shva
-  '\u05B2': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // chataf pasach
-  '\u05B1': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // chataf segol
-  '\u05B3': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // chataf kamatz
+  '\u05BB': { fontSizeToCardWidth: 2, translateXEm: 0.08, translateYEm: -0.436 }, // kubutz
+  '\u05B0': { fontSizeToCardWidth: 2, translateXEm: 0.067, translateYEm: -0.436 }, // shva
+  '\u05B2': { fontSizeToCardWidth: 2, translateXEm: 0.067, translateYEm: -0.434 }, // chataf pasach
+  '\u05B1': { fontSizeToCardWidth: 2, translateXEm: 0.08, translateYEm: -0.436 }, // chataf segol
+  '\u05B3': { fontSizeToCardWidth: 2, translateXEm: 0.067, translateYEm: -0.436 }, // chataf kamatz
 };
 
 // The vav-based vowels need no carrier and no size boost; keyed by their full text.
 const VAV_VOWEL_SPECS: Readonly<Record<string, StandaloneMarkSpec>> = {
-  'וּ': { fontSizeToCardWidth: 0.85, translateXEm: 0.061, translateYEm: -0.043 }, // shuruk
-  'וֹ': { fontSizeToCardWidth: 0.85, translateXEm: 0, translateYEm: 0.05 }, // vav cholam
+  'וּ': { fontSizeToCardWidth: 0.85, translateXEm: 0.411, translateYEm: -0.025 }, // shuruk
+  'וֹ': { fontSizeToCardWidth: 0.85, translateXEm: 0.411, translateYEm: 0.016 }, // vav cholam
 };
 
 export type StandaloneMarkLayout = {

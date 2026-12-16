@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { COLORS, FLASHCARD_FONT_FAMILY } from '../constants/theme';
-import { TOP_BAR_HEIGHT } from './settingsMenu.styles';
+import { HOME_ICON_SIZE, SCREEN_TOP_INSET } from './homeIconButton.styles';
 
 export const playScreenStyles = StyleSheet.create({
   header: {
@@ -8,20 +8,16 @@ export const playScreenStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    // Clears the floating icon bar above, so the counter and the progress bar
-    // sit beneath the icons with even vertical spacing.
-    paddingTop: TOP_BAR_HEIGHT + 8,
+    // The same top inset as the floating icon bar, one icon tall: the counter's
+    // overlay centers it level with the icons, above the progress bar.
+    paddingTop: SCREEN_TOP_INSET,
+    height: SCREEN_TOP_INSET + HOME_ICON_SIZE,
   },
-  // minHeight keeps the header the same height whether or not the timer is showing,
-  // so the centered counter has an even margin above and below it either way.
-  headerSide: { flex: 1, minHeight: 40 },
-  headerRightSide: { alignItems: 'flex-end' },
-  // Centers the card counter in the header's content box (below the icon bar)
-  // no matter what the sides hold.
+  // Centers the card counter in the icon band no matter what the sides hold.
   progressCenter: {
     position: 'absolute',
-    top: TOP_BAR_HEIGHT + 8,
-    bottom: 0,
+    top: SCREEN_TOP_INSET,
+    height: HOME_ICON_SIZE,
     left: 0,
     right: 0,
     alignItems: 'center',

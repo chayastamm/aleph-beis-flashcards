@@ -53,12 +53,21 @@ export function GlowPressable({
     runAfterMinGlow(() => latestOnPress.current?.(event));
   };
 
+  // iOS fires a synthetic click at the tap point right after touchend, which fires
+  // the press a second time (menus flashed open then closed). Preventing default on
+  // the DOM touchend suppresses that click; the press already ran through the touch
+  // responder path. On native there is no preventDefault and this is a no-op.
+  const handleTouchEnd = (event: GestureResponderEvent) => {
+    (event.nativeEvent as unknown as { preventDefault?: () => void }).preventDefault?.();
+  };
+
   return (
     <Pressable
       {...pressableProps}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       onPress={handlePress}
+      onTouchEnd={handleTouchEnd}
       style={[style, isGlowing && getPressedGlowStyle(glowColor)]}
     />
   );
