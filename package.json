@@ -4,7 +4,7 @@
   "main": "index.ts",
   "dependencies": {
     "@expo-google-fonts/andika": "^0.4.1",
-    "@expo-google-fonts/david-libre": "^0.4.1",
+    "@expo-google-fonts/frank-ruhl-libre": "^0.4.1",
     "@expo-google-fonts/secular-one": "^0.4.1",
     "@expo/vector-icons": "^15.0.2",
     "expo": "~57.0.27",

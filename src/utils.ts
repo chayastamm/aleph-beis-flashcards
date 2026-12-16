@@ -191,7 +191,7 @@ export function getRectanglePlaceholderMark(card: string): 'chirik' | 'cholam' |
 // would anchor it: low and slightly left for the below-letter marks, high for
 // cholam. These per-mark layouts enlarge the mark and move its visible ink to
 // the middle of the card. Font size is a ratio of the card width; translations
-// are in em (fractions of the font size). Measured on the web build's David Libre.
+// are in em (fractions of the font size). Measured on the web build's David Libre; re-measure when the typeface changes.
 type StandaloneMarkSpec = { fontSizeToCardWidth: number; translateXEm: number; translateYEm: number };
 
 const DEFAULT_STANDALONE_MARK_SPEC: StandaloneMarkSpec = { fontSizeToCardWidth: 2, translateXEm: 0.075, translateYEm: -0.436 };
