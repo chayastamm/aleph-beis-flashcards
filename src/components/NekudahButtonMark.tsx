@@ -35,14 +35,20 @@ export function NekudahButtonMark({ card, color }: { card: string; color: string
           height={MARK_REFERENCE_CARD_WIDTH * RECTANGLE_PLACEHOLDER_HEIGHT_TO_SURFACE_WIDTH}
         />
       ) : layout ? (
+        // Absolutely positioned: the mark's line box is twice the button's height, and a
+        // flex-centered box that tall lands off-center on the web. Top-left plus translate
+        // centers it the same way the card's flex layout does.
         <Text
           style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: MARK_AREA_HEIGHT / 2 - layout.lineHeight / 2,
             fontFamily: FLASHCARD_FONT_FAMILY,
             includeFontPadding: false,
             color,
             fontSize: layout.fontSize,
             lineHeight: layout.lineHeight,
-            alignSelf: 'stretch',
             textAlign: 'center',
             transform: [{ translateX: layout.translateX }, { translateY: layout.translateY }],
           }}
