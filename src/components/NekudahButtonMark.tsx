@@ -12,8 +12,13 @@ import { RectanglePlaceholderMark } from './RectanglePlaceholderMark';
 // draw it: the mark enlarged and centered, chirik and cholam on their thin
 // rectangle letter placeholders. The layout math runs against a card of this
 // width, so the button shows the card's nekudah at a smaller size.
-const MARK_REFERENCE_CARD_WIDTH = 84;
-const MARK_AREA_HEIGHT = MARK_REFERENCE_CARD_WIDTH / CARD_ASPECT_RATIO;
+// Chaya wants the buttons 40% shorter than the original card-proportioned mark
+// area, so the mark area is 60% of the original button height (mark area plus
+// the deck button's 28 of vertical padding), less that padding.
+const BUTTON_VERTICAL_PADDING = 28;
+const ORIGINAL_MARK_AREA_HEIGHT = 84 / CARD_ASPECT_RATIO;
+const MARK_AREA_HEIGHT = 0.6 * (ORIGINAL_MARK_AREA_HEIGHT + BUTTON_VERTICAL_PADDING) - BUTTON_VERTICAL_PADDING;
+const MARK_REFERENCE_CARD_WIDTH = MARK_AREA_HEIGHT * CARD_ASPECT_RATIO;
 
 export function NekudahButtonMark({ card, color }: { card: string; color: string }) {
   const rectangleMark = getRectanglePlaceholderMark(card);
