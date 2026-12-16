@@ -65,12 +65,7 @@ export function SettingsMenuPanel({
 
   return (
     <>
-      <Pressable
-        style={settingsMenuStyles.backdrop}
-        onPress={onClose}
-        onTouchEnd={(event) => (event.nativeEvent as unknown as { preventDefault?: () => void }).preventDefault?.()}
-        accessibilityLabel="Close settings"
-      />
+      <Pressable style={settingsMenuStyles.backdrop} onPress={onClose} accessibilityLabel="Close settings" />
       <View accessibilityRole="menu" style={[subjectMenuStyles.menu, settingsMenuStyles.menu]}>
         <ToggleRow
           iconName="stopwatch"

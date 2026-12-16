@@ -66,9 +66,6 @@ export function SubjectMenu({
           // Reach past the safe-area padding so taps near the notch or home bar also close the menu.
           style={[subjectMenuStyles.backdrop, { top: -safeAreaInsets.top, bottom: -safeAreaInsets.bottom }]}
           onPress={() => setIsMenuOpen(false)}
-          onTouchEnd={(event) =>
-            (event.nativeEvent as unknown as { preventDefault?: () => void }).preventDefault?.()
-          }
           accessibilityLabel="Close menu"
         />
       )}
