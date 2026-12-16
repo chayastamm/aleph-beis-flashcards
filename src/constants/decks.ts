@@ -7,17 +7,18 @@ export const HEBREW_BASIC_LETTERS =
 export const HEBREW_ENDING_LETTERS = 'ךּ ך ם ן ףּ ף ץ'.split(' ');
 
 // Nekudos alone, with no carrier letter on the card. A no-break space carries
-// each combining mark so it renders by itself; shuruk is vav with a dagesh,
-// the way the vowel is written. Easy is Chaya's five; hard is the other seven
-// of the twelve main nekudos (shva, cholam, kubutz, shuruk, and the chatafs).
+// each combining mark so it renders by itself; shuruk and vav cholam are written
+// with a vav, the way those vowels are written. Easy is Chaya's five; hard is the
+// other eight of the thirteen main nekudos (cholam, vav cholam, kubutz, shva,
+// shuruk, and the chatafs).
 export const NEKUDOS_EASY = ' ָ  ַ  ֶ  ִ  ֵ'.split(' ');
-export const NEKUDOS_HARD = ' ֹ  ֻ  ְ וּ  ֲ  ֱ  ֳ'.split(' ');
+export const NEKUDOS_HARD = ' ֹ וֹ  ֻ  ְ וּ  ֲ  ֱ  ֳ'.split(' ');
 
-// The twelve nekudos as they go on letters. Shuruk is a vav with a dagesh
+// The thirteen nekudos as they go on letters. Shuruk and vav cholam are a vav
 // after the letter; the rest are combining marks placed on it.
 export const NEKUDAH_MARKS = {
   kamatz: 'ָ', pasach: 'ַ', segol: 'ֶ', chirik: 'ִ', tzairai: 'ֵ',
-  cholam: 'ֹ', kubutz: 'ֻ', shva: 'ְ', shuruk: 'וּ',
+  cholam: 'ֹ', vavCholam: 'וֹ', kubutz: 'ֻ', shva: 'ְ', shuruk: 'וּ',
   chatafPasach: 'ֲ', chatafSegol: 'ֱ', chatafKamatz: 'ֳ',
 } as const;
 
@@ -37,6 +38,7 @@ export type DeckType =
   | 'lettersNekudosChirik'
   | 'lettersNekudosTzairai'
   | 'lettersNekudosCholam'
+  | 'lettersNekudosVavCholam'
   | 'lettersNekudosKubutz'
   | 'lettersNekudosShva'
   | 'lettersNekudosShuruk'
@@ -146,6 +148,7 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
       { deckType: 'lettersNekudosChirik', label: 'אִ', caption: 'Chirik', accessibilityLabel: 'Letters with chirik', color: COLORS.green },
       { deckType: 'lettersNekudosTzairai', label: 'אֵ', caption: 'Tzairai', accessibilityLabel: 'Letters with tzairai', color: COLORS.red },
       { deckType: 'lettersNekudosCholam', label: 'אֹ', caption: 'Cholam', accessibilityLabel: 'Letters with cholam', color: COLORS.blue },
+      { deckType: 'lettersNekudosVavCholam', label: 'אוֹ', caption: 'Vav Cholam', accessibilityLabel: 'Letters with vav cholam', color: COLORS.green },
       { deckType: 'lettersNekudosKubutz', label: 'אֻ', caption: 'Kubutz', accessibilityLabel: 'Letters with kubutz', color: COLORS.yellow },
       { deckType: 'lettersNekudosShva', label: 'אְ', caption: 'Shva', accessibilityLabel: 'Letters with shva', color: COLORS.green },
       { deckType: 'lettersNekudosShuruk', label: 'אוּ', caption: 'Shuruk', accessibilityLabel: 'Letters with shuruk', color: COLORS.red },

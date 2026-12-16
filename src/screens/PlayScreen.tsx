@@ -16,8 +16,8 @@ import {
   getCardDisplayName,
   getCardSize,
   getCardTextSize,
+  getStandaloneMarkLayout,
   getTextColorOn,
-  isStandaloneMark,
   isColorCard,
   isShapeCard,
 } from '../utils';
@@ -61,9 +61,6 @@ export function PlayScreen({
   const currentCard = remainingCards[0];
   const cardColor = getCardColor(currentCard);
   const cardTextColor = getTextColorOn(cardColor);
-  // Standalone nekudos have no visible base letter: the text stretches across
-  // the card and centers, and the mark is lifted into the middle of the card.
-  const isStandalone = isStandaloneMark(currentCard);
   const completedCardCount = totalCardCount - remainingCards.length;
   const isPaused = roundStartTime !== null && pausedAt !== null;
   // The round can shrink down to the cards already done plus the one showing.
@@ -79,6 +76,7 @@ export function PlayScreen({
   const safeAreaInsets = useSafeAreaInsets();
   const cardSize = getCardSize(windowWidth, windowHeight, safeAreaInsets);
   const cardTextSize = getCardTextSize(currentCard, cardSize.width);
+  const standaloneMarkLayout = getStandaloneMarkLayout(currentCard, cardSize.width);
 
   // Animate each new card in. Keyed on the deck array (new on every tap), so a lone repeated card still animates.
   useEffect(() => {
@@ -182,13 +180,16 @@ export function PlayScreen({
                 playScreenStyles.cardText,
                 {
                   color: cardTextColor,
-                  ...cardTextSize,
+                  fontSize: standaloneMarkLayout?.fontSize ?? cardTextSize.fontSize,
+                  lineHeight: standaloneMarkLayout?.lineHeight ?? cardTextSize.lineHeight,
                 },
-                isStandalone && {
+                standaloneMarkLayout && {
                   alignSelf: 'stretch',
                   textAlign: 'center',
-                  // Cholam sits above its invisible base, the rest hang below it.
-                  transform: [{ translateY: cardTextSize.fontSize * (currentCard.includes('ֹ') ? 0.3 : -0.32) }],
+                  transform: [
+                    { translateX: standaloneMarkLayout.translateX },
+                    { translateY: standaloneMarkLayout.translateY },
+                  ],
                 },
               ]}
             >

@@ -8,8 +8,6 @@ export function getSubjectOption(subject: Subject): SubjectOption {
   return SUBJECT_OPTIONS.find((option) => option.subject === subject)!;
 }
 
-const ALL_HEBREW_LETTERS = [...HEBREW_BASIC_LETTERS, ...HEBREW_ENDING_LETTERS];
-
 // Letters with Nekudos: each button's nekudah, by deck.
 const NEKUDAH_BY_DECK = {
   lettersNekudosKamatz: NEKUDAH_MARKS.kamatz,
@@ -18,6 +16,7 @@ const NEKUDAH_BY_DECK = {
   lettersNekudosChirik: NEKUDAH_MARKS.chirik,
   lettersNekudosTzairai: NEKUDAH_MARKS.tzairai,
   lettersNekudosCholam: NEKUDAH_MARKS.cholam,
+  lettersNekudosVavCholam: NEKUDAH_MARKS.vavCholam,
   lettersNekudosKubutz: NEKUDAH_MARKS.kubutz,
   lettersNekudosShva: NEKUDAH_MARKS.shva,
   lettersNekudosShuruk: NEKUDAH_MARKS.shuruk,
@@ -33,22 +32,24 @@ function isLettersNekudosDeck(deckType: DeckType): deckType is LettersNekudosDec
 }
 
 // One letter carrying a nekudah. A vowel mark sits between the letter and its
-// dagesh or shin dot (canonical order); shuruk's vav follows the whole letter.
+// dagesh or shin dot (canonical order); shuruk and vav cholam's vav follows the whole letter.
 function applyNekudah(letter: string, nekudah: string): string {
-  if (nekudah === NEKUDAH_MARKS.shuruk) return letter + nekudah;
+  if (nekudah === NEKUDAH_MARKS.shuruk || nekudah === NEKUDAH_MARKS.vavCholam) return letter + nekudah;
   const [base, ...marks] = [...letter];
   return base + nekudah + marks.join('');
 }
 
-// Every letter with the same nekudah, in the All letters order.
+// Every basic letter with the same nekudah, in the Basic letters order.
+// Letters with Nekudos leaves out the ending forms; the Letters menu's Ending
+// and All decks still include them.
 function lettersWithNekudah(nekudah: string): string[] {
-  return ALL_HEBREW_LETTERS.map((letter) => applyNekudah(letter, nekudah));
+  return HEBREW_BASIC_LETTERS.map((letter) => applyNekudah(letter, nekudah));
 }
 
-// Every letter with a freshly random nekudah; callers keep the result for the round.
+// Every basic letter with a freshly random nekudah; callers keep the result for the round.
 function lettersWithRandomNekudos(): string[] {
   const marks = Object.values(NEKUDAH_MARKS);
-  return ALL_HEBREW_LETTERS.map((letter) => applyNekudah(letter, marks[Math.floor(Math.random() * marks.length)]));
+  return HEBREW_BASIC_LETTERS.map((letter) => applyNekudah(letter, marks[Math.floor(Math.random() * marks.length)]));
 }
 
 export function getCardsForDeck(deckType: DeckType): string[] {
@@ -105,6 +106,63 @@ export function hasHebrewText(text: string): boolean {
 export function isStandaloneMark(card: string): boolean {
   return card.replace(/\p{Mark}/gu, '').trim() === '';
 }
+
+// A standalone mark's visible ink sits where the invisible carrier's base glyph
+// would anchor it: low and slightly left for the below-letter marks, high for
+// cholam. These per-mark layouts enlarge the mark and move its visible ink to
+// the middle of the card. Font size is a ratio of the card width; translations
+// are in em (fractions of the font size). Measured on the web build's Arimo.
+type StandaloneMarkSpec = { fontSizeToCardWidth: number; translateXEm: number; translateYEm: number };
+
+const DEFAULT_STANDALONE_MARK_SPEC: StandaloneMarkSpec = { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 };
+
+// Keyed by the combining mark; the carrier is the same invisible space for all of them.
+const STANDALONE_MARK_SPECS: Readonly<Record<string, StandaloneMarkSpec>> = {
+  '\u05B8': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.46 }, // kamatz
+  '\u05B7': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.432 }, // pasach
+  '\u05B6': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // segol
+  '\u05B4': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.476 }, // chirik
+  '\u05B5': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.476 }, // tzairai
+  '\u05B9': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: 0.4 }, // cholam
+  '\u05BB': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // kubutz
+  '\u05B0': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // shva
+  '\u05B2': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // chataf pasach
+  '\u05B1': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // chataf segol
+  '\u05B3': { fontSizeToCardWidth: 2, translateXEm: 0.14, translateYEm: -0.443 }, // chataf kamatz
+};
+
+// The vav-based vowels need no carrier and no size boost; keyed by their full text.
+const VAV_VOWEL_SPECS: Readonly<Record<string, StandaloneMarkSpec>> = {
+  'וּ': { fontSizeToCardWidth: 0.85, translateXEm: 0.061, translateYEm: -0.043 }, // shuruk
+  'וֹ': { fontSizeToCardWidth: 0.85, translateXEm: 0, translateYEm: 0.05 }, // vav cholam
+};
+
+export type StandaloneMarkLayout = {
+  fontSize: number;
+  lineHeight: number;
+  translateX: number;
+  translateY: number;
+};
+
+// Card layout for a standalone nekudah (a bare mark, or a vav-based vowel), or
+// null for an ordinary card.
+export function getStandaloneMarkLayout(card: string, cardWidth: number): StandaloneMarkLayout | null {
+  let spec = VAV_VOWEL_SPECS[card];
+  if (!spec) {
+    if (!isStandaloneMark(card)) return null;
+    const mark = [...card].find((character) => /\p{Mark}/u.test(character));
+    spec = (mark && STANDALONE_MARK_SPECS[mark]) || DEFAULT_STANDALONE_MARK_SPEC;
+  }
+  const fontSize = cardWidth * spec.fontSizeToCardWidth;
+  return {
+    fontSize,
+    lineHeight: fontSize * CARD_LINE_HEIGHT_TO_FONT_SIZE,
+    translateX: fontSize * spec.translateXEm,
+    translateY: fontSize * spec.translateYEm,
+  };
+}
+
+
 
 // Andika has no Hebrew glyphs. Use the flashcard typeface for Hebrew picker samples, too.
 export function getReaderFontFamily(text: string): string {
