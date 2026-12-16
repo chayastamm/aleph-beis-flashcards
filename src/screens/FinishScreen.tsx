@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Confetti } from '../components/Confetti';
 import { RectanglePlaceholderMark } from '../components/RectanglePlaceholderMark';
 import { GlowPressable } from '../components/GlowPressable';
@@ -97,39 +97,39 @@ export function FinishScreen({
         {hasMissedCards && (
           <>
             {showResultsChips && (
-            <View style={[finishScreenStyles.cardResults, isHebrewDeck && finishScreenStyles.cardResultsRtl]}>
-              {getCompletionCards(deckCards, skippedCards).map((card) => {
-                const isMissed = missedCards.includes(card);
-                const rectanglePlaceholderMark = getRectanglePlaceholderMark(card);
-                const chipTextColor = getFlashcardTextColor();
-                return (
-                  <View
-                    key={card}
-                    accessibilityLabel={`${card}, ${isMissed ? 'wrong' : 'right'}`}
-                    style={[
-                      finishScreenStyles.cardResultChip,
-                      isMissed ? finishScreenStyles.missedChip : finishScreenStyles.correctChip,
-                    ]}
-                  >
-                    {rectanglePlaceholderMark ? (
-                      <RectanglePlaceholderMark
-                        mark={rectanglePlaceholderMark}
-                        color={chipTextColor}
-                        height={18}
-                      />
-                    ) : (
-                      <Text
-                        style={[
-                          finishScreenStyles.cardResultText,
-                          { color: chipTextColor },
-                          isStandaloneMark(card) && finishScreenStyles.standaloneMarkChipText,
-                        ]}
-                      >
-                        {card}
-                      </Text>
-                    )}
-                    <Ionicons name={isMissed ? 'close' : 'checkmark'} size={16} color={chipTextColor} />
-                  </View>
+              <View style={[finishScreenStyles.cardResults, isHebrewDeck && finishScreenStyles.cardResultsRtl]}>
+                {getCompletionCards(deckCards, skippedCards).map((card) => {
+                  const isMissed = missedCards.includes(card);
+                  const rectanglePlaceholderMark = getRectanglePlaceholderMark(card);
+                  const chipTextColor = getFlashcardTextColor();
+                  return (
+                    <View
+                      key={card}
+                      accessibilityLabel={`${card}, ${isMissed ? 'wrong' : 'right'}`}
+                      style={[
+                        finishScreenStyles.cardResultChip,
+                        isMissed ? finishScreenStyles.missedChip : finishScreenStyles.correctChip,
+                      ]}
+                    >
+                      {rectanglePlaceholderMark ? (
+                        <RectanglePlaceholderMark
+                          mark={rectanglePlaceholderMark}
+                          color={chipTextColor}
+                          height={18}
+                        />
+                      ) : (
+                        <Text
+                          style={[
+                            finishScreenStyles.cardResultText,
+                            { color: chipTextColor },
+                            isStandaloneMark(card) && finishScreenStyles.standaloneMarkChipText,
+                          ]}
+                        >
+                          {card}
+                        </Text>
+                      )}
+                      <Ionicons name={isMissed ? 'close' : 'checkmark'} size={16} color={chipTextColor} />
+                    </View>
                 );
               })}
             </View>

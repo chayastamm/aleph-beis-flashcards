@@ -1,5 +1,5 @@
 import { StyleProp, View, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS } from '../constants/theme';
 import { HOME_ICON_SIZE, homeIconButtonStyles } from '../styles/homeIconButton.styles';
 import { GlowPressable } from './GlowPressable';

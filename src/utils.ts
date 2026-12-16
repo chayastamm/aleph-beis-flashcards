@@ -107,6 +107,13 @@ export function drawWords(deckType: DeckType, count: number): string[] {
 
 // The Short Words and Long Words menus show only the right-count on the results
 // screen, not the per-card right/wrong chips.
+type WordDeckType =
+  | 'wordsTwoLetters'
+  | 'wordsThreeLetters'
+  | 'wordsFourLetters'
+  | 'wordsFiveLetters'
+  | 'wordsLonger';
+
 const WORD_DECK_TYPES = new Set<DeckType>([
   'wordsTwoLetters',
   'wordsThreeLetters',
@@ -115,7 +122,7 @@ const WORD_DECK_TYPES = new Set<DeckType>([
   'wordsLonger',
 ]);
 
-export function isWordDeck(deckType: DeckType): boolean {
+export function isWordDeck(deckType: DeckType): deckType is WordDeckType {
   return WORD_DECK_TYPES.has(deckType);
 }
 
@@ -143,6 +150,10 @@ export function getStandaloneNekudahForDeck(deckType: DeckType): string | null {
 export function getCardsForDeck(deckType: DeckType): string[] {
   if (deckType === 'lettersNekudosRandom') return lettersWithRandomNekudos();
   if (isLettersNekudosDeck(deckType)) return lettersWithNekudah(NEKUDAH_BY_DECK[deckType]);
+  if (isWordDeck(deckType)) {
+    // Random Longer deals a round-sized sample; the other word decks play their whole list.
+    return deckType === 'wordsLonger' ? drawWords('wordsLonger', LONGER_WORDS_ROUND_SIZE) : getWordPoolForDeck(deckType);
+  }
   switch (deckType) {
     case 'hebrewBasic':
       return HEBREW_BASIC_LETTERS;
@@ -156,16 +167,6 @@ export function getCardsForDeck(deckType: DeckType): string[] {
       return NEKUDOS_HARD;
     case 'nekudosAll':
       return [...NEKUDOS_EASY, ...NEKUDOS_HARD];
-    case 'wordsTwoLetters':
-      return TWO_LETTER_WORDS;
-    case 'wordsThreeLetters':
-      return THREE_LETTER_WORDS;
-    case 'wordsFourLetters':
-      return FOUR_LETTER_WORDS;
-    case 'wordsFiveLetters':
-      return FIVE_LETTER_WORDS;
-    case 'wordsLonger':
-      return drawWords('wordsLonger', LONGER_WORDS_ROUND_SIZE);
   }
 }
 
@@ -242,8 +243,6 @@ export function getStandaloneMarkLayout(card: string, cardWidth: number): Standa
   };
 }
 
-
-
 // Andika has no Hebrew glyphs. Use the flashcard typeface for Hebrew picker samples, too.
 export function getReaderFontFamily(text: string): string {
   return hasHebrewText(text) ? FLASHCARD_FONT_FAMILY : READER_FONT_FAMILY;
@@ -269,6 +268,26 @@ export function getMissedCardsInOrder(roundCards: string[], missedCards: string[
   return roundCards.filter((card) => missedCards.includes(card));
 }
 
+// Randomly drop not-yet-played cards so the round has newCardCount cards. The card
+// showing stays. Null when the count leaves nothing to drop.
+export function dropUnplayedCards(
+  roundCards: string[],
+  remainingCards: string[],
+  newCardCount: number,
+): { roundCards: string[]; remainingCards: string[]; droppedCards: string[] } | null {
+  const doneCardCount = roundCards.length - remainingCards.length;
+  const keepCount = newCardCount - doneCardCount;
+  if (keepCount < 1 || keepCount >= remainingCards.length) return null;
+  const [currentCard, ...laterCards] = remainingCards;
+  const keptCards = new Set(shuffled(laterCards).slice(0, keepCount - 1));
+  const droppedCards = laterCards.filter((card) => !keptCards.has(card));
+  return {
+    roundCards: roundCards.filter((card) => !droppedCards.includes(card)),
+    remainingCards: [currentCard, ...laterCards.filter((card) => keptCards.has(card))],
+    droppedCards,
+  };
+}
+
 export function shuffled<T>(items: T[]): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
@@ -290,11 +309,9 @@ export function getFlashcardTextColor(): string {
   return COLORS.ink;
 }
 
-// Numbers are keyed on their value; letters and shape names on their characters,
-// uppercased so "A" and "a" share a color.
+// Every card of a deck should not share a color, so the card's characters pick
+// its color: changing one letter changes the color.
 export function getCardColor(card: string): string {
-  // Every card of a deck should not share a color, so the card's characters
-  // pick its color: changing one letter changes the color.
   const colorKey = [...card].reduce((sum, character) => sum + character.charCodeAt(0), 0);
   return CARD_COLORS[colorKey % CARD_COLORS.length];
 }

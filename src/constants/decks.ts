@@ -5,21 +5,50 @@ export const HEBREW_BASIC_LETTERS =
   'א בּ ב ג ד ה ו ז ח ט י כּ כ ל מ נ ס ע פּ פ צ ק ר שׁ שׂ תּ ת'.split(' ');
 export const HEBREW_ENDING_LETTERS = 'ךּ ך ם ן ףּ ף ץ'.split(' ');
 
-// Nekudos alone, with no carrier letter on the card. A no-break space carries
-// each combining mark so it renders by itself; shuruk and vav cholam are written
-// with a vav, the way those vowels are written. Easy is Chaya's five; hard is the
-// other eight of the thirteen main nekudos (cholam, vav cholam, kubutz, shva,
-// shuruk, and the chatafs).
-export const NEKUDOS_EASY = ' ָ  ַ  ֶ  ִ  ֵ'.split(' ');
-export const NEKUDOS_HARD = ' ֹ וֹ  ֻ  ְ וּ  ֲ  ֱ  ֳ'.split(' ');
-
 // The thirteen nekudos as they go on letters. Shuruk and vav cholam are a vav
-// after the letter; the rest are combining marks placed on it.
+// after the letter; the rest are combining marks placed on it. Escape codes, not
+// literals: a bare combining mark is invisible in an editor.
 export const NEKUDAH_MARKS = {
-  kamatz: 'ָ', pasach: 'ַ', segol: 'ֶ', chirik: 'ִ', tzairai: 'ֵ',
-  cholam: 'ֹ', vavCholam: 'וֹ', kubutz: 'ֻ', shva: 'ְ', shuruk: 'וּ',
-  chatafPasach: 'ֲ', chatafSegol: 'ֱ', chatafKamatz: 'ֳ',
+  kamatz: '\u05B8',
+  pasach: '\u05B7',
+  segol: '\u05B6',
+  chirik: '\u05B4',
+  tzairai: '\u05B5',
+  cholam: '\u05B9',
+  vavCholam: '\u05D5\u05B9',
+  kubutz: '\u05BB',
+  shva: '\u05B0',
+  shuruk: '\u05D5\u05BC',
+  chatafPasach: '\u05B2',
+  chatafSegol: '\u05B1',
+  chatafKamatz: '\u05B3',
 } as const;
+
+// A combining mark cannot render alone, so the standalone decks carry each one on
+// an invisible no-break space; shuruk and vav cholam already carry their vav.
+const STANDALONE_MARK_CARRIER = '\u00A0';
+const standalone = (mark: string) => STANDALONE_MARK_CARRIER + mark;
+
+// Nekudos alone, with no carrier letter on the card. Easy is Chaya's five; hard
+// is the other eight of the thirteen (cholam, vav cholam, kubutz, shva, shuruk,
+// and the chatafs).
+export const NEKUDOS_EASY = [
+  standalone(NEKUDAH_MARKS.kamatz),
+  standalone(NEKUDAH_MARKS.pasach),
+  standalone(NEKUDAH_MARKS.segol),
+  standalone(NEKUDAH_MARKS.chirik),
+  standalone(NEKUDAH_MARKS.tzairai),
+];
+export const NEKUDOS_HARD = [
+  standalone(NEKUDAH_MARKS.cholam),
+  NEKUDAH_MARKS.vavCholam,
+  standalone(NEKUDAH_MARKS.kubutz),
+  standalone(NEKUDAH_MARKS.shva),
+  NEKUDAH_MARKS.shuruk,
+  standalone(NEKUDAH_MARKS.chatafPasach),
+  standalone(NEKUDAH_MARKS.chatafSegol),
+  standalone(NEKUDAH_MARKS.chatafKamatz),
+];
 
 // What the flashcards teach, picked from the home-screen menu.
 export type Subject = 'letters' | 'nekudos' | 'lettersNekudos' | 'shortWords' | 'longWords';

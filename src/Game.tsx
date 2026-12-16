@@ -14,6 +14,7 @@ import { topBarStyles } from './styles/settingsMenu.styles';
 import { WORD_ROUND_DEFAULT_COUNT } from './constants/sightWords';
 import {
   drawWords,
+  dropUnplayedCards,
   getCardsForDeck,
   getMissedCardsInOrder,
   getSubjectOption,
@@ -123,15 +124,11 @@ export function Game() {
 
   // Randomly drop not-yet-played cards so the round has newCardCount cards. The card showing stays.
   const shortenRound = (newCardCount: number) => {
-    const doneCardCount = roundCards.length - remainingCards.length;
-    const keepCount = newCardCount - doneCardCount;
-    if (keepCount < 1 || keepCount >= remainingCards.length) return;
-    const [currentCard, ...laterCards] = remainingCards;
-    const keptCards = new Set(shuffled(laterCards).slice(0, keepCount - 1));
-    const droppedCards = laterCards.filter((card) => !keptCards.has(card));
-    setRemainingCards([currentCard, ...laterCards.filter((card) => keptCards.has(card))]);
-    setRoundCards(roundCards.filter((card) => !droppedCards.includes(card)));
-    setSkippedCards([...skippedCards, ...droppedCards]);
+    const shortened = dropUnplayedCards(roundCards, remainingCards, newCardCount);
+    if (!shortened) return;
+    setRemainingCards(shortened.remainingCards);
+    setRoundCards(shortened.roundCards);
+    setSkippedCards([...skippedCards, ...shortened.droppedCards]);
   };
 
   // Word rounds resize from the counter's picker: fewer drops unplayed cards, more
@@ -205,7 +202,6 @@ export function Game() {
             onChangeCardCount={(newCardCount) =>
               isWordDeck(deckType) ? changeWordRoundCount(newCardCount) : shortenRound(newCardCount)
             }
-            onHome={goHome}
           />
         )}
         {currentScreen === 'finish' && (

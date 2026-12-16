@@ -1,6 +1,6 @@
 import { ComponentProps } from 'react';
 import { Pressable, StyleProp, Switch, Text, View, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS } from '../constants/theme';
 import { SWITCH_THUMB_ON_COLOR, SWITCH_TRACK_COLORS, toggleRowStyles } from '../styles/toggleRow.styles';
 

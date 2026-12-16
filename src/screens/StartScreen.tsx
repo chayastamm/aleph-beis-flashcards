@@ -25,7 +25,7 @@ export function StartScreen({
   const { deckOptions } = getSubjectOption(subject);
   // Every menu labels its decks in ink: it beats white on average contrast across
   // the button colors, and one color reads calmer than a per-button white/black mix.
-  const deckTextColor = () => COLORS.ink;
+  const deckTextColor = COLORS.ink;
   const logoScale = useState(() => new Animated.Value(1))[0];
 
   // A menu that can't scroll is never scrolled.
@@ -76,7 +76,7 @@ export function StartScreen({
               ]}
             >
               {buttonMark !== null ? (
-                <NekudahButtonMark card={buttonMark} color={deckTextColor()} />
+                <NekudahButtonMark card={buttonMark} color={deckTextColor} />
               ) : (
                 <Text
                   numberOfLines={isDeckGrid || !caption ? 2 : 1}
@@ -87,14 +87,14 @@ export function StartScreen({
                     !caption && deckOptions.length >= 3 && startScreenStyles.narrowWordDeckButtonLabel,
                     isDeckGrid && startScreenStyles.gridDeckButtonLabel,
                     !caption && startScreenStyles.wrappingDeckButtonLabel,
-                    { color: deckTextColor(), fontFamily: getReaderFontFamily(label) },
+                    { color: deckTextColor, fontFamily: getReaderFontFamily(label) },
                   ]}
                 >
                   {label}
                 </Text>
               )}
               {caption && (
-                <Text style={[startScreenStyles.deckButtonCaption, { color: deckTextColor() }]}>{caption}</Text>
+                <Text style={[startScreenStyles.deckButtonCaption, { color: deckTextColor }]}>{caption}</Text>
               )}
             </GlowPressable>
           );

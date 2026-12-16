@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS } from '../constants/theme';
 import { cardCountPickerStyles } from '../styles/cardCountPicker.styles';
 import { GlowPressable } from './GlowPressable';

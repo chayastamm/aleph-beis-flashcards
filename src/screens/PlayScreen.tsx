@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, Text, useWindowDimensions, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CardCountPicker } from '../components/CardCountPicker';
 import { ElapsedTimer } from '../components/ElapsedTimer';
@@ -36,7 +36,6 @@ export function PlayScreen({
   onResume,
   onEndEarly,
   onChangeCardCount,
-  onHome,
 }: {
   // Plural word for the cards, e.g. "letters".
   cardNoun: string;
@@ -54,7 +53,6 @@ export function PlayScreen({
   onResume: () => void;
   onEndEarly: () => void;
   onChangeCardCount: (cardCount: number) => void;
-  onHome: () => void;
 }) {
   const currentCard = remainingCards[0];
   const cardColor = getCardColor(currentCard);
@@ -68,8 +66,6 @@ export function PlayScreen({
   const canChangeCardCount = isWordDeck || canPickFewerCards;
   const [isCardCountPickerOpen, setIsCardCountPickerOpen] = useState(false);
   const cardEntrance = useState(() => new Animated.Value(0))[0];
-  // Kept so the header's side spacing stays even; the home button lives in the top bar now.
-  void onHome;
 
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const safeAreaInsets = useSafeAreaInsets();

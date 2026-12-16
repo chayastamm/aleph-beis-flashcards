@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS } from '../constants/theme';
 import { elapsedTimerStyles } from '../styles/elapsedTimer.styles';
 import { formatElapsedClock, formatElapsedDuration } from '../utils';
