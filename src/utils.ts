@@ -107,6 +107,14 @@ export function isStandaloneMark(card: string): boolean {
   return card.replace(/\p{Mark}/gu, '').trim() === '';
 }
 
+// Standalone chirik and cholam are both one dot on the invisible carrier, so
+// their cards draw the dot with a thin rectangle as the letter placeholder.
+export function getRectanglePlaceholderMark(card: string): 'chirik' | 'cholam' | null {
+  if (card === '\u00A0' + NEKUDAH_MARKS.chirik) return 'chirik';
+  if (card === '\u00A0' + NEKUDAH_MARKS.cholam) return 'cholam';
+  return null;
+}
+
 // A standalone mark's visible ink sits where the invisible carrier's base glyph
 // would anchor it: low and slightly left for the below-letter marks, high for
 // cholam. These per-mark layouts enlarge the mark and move its visible ink to
