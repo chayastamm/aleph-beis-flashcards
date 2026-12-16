@@ -15,7 +15,8 @@ import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
 import { startScreenStyles } from '../styles/startScreen.styles';
-import { getReaderFontFamily, getSubjectOption, isWordDeck } from '../utils';
+import { NekudahButtonMark } from '../components/NekudahButtonMark';
+import { getReaderFontFamily, getStandaloneNekudahForDeck, getSubjectOption, isWordDeck } from '../utils';
 
 const LOGO_PULSE_SCALE = 1.06;
 const LOGO_PULSE_DURATION_MS = 800;
@@ -75,34 +76,43 @@ export function StartScreen({
         <SubjectLogo subject={subject} style={startScreenStyles.logo} />
       </Animated.View>
       <View style={[startScreenStyles.deckButtonRow, isDeckGrid && startScreenStyles.deckButtonGrid]}>
-        {deckOptions.map(({ deckType, label, caption, accessibilityLabel, color }) => (
-          <GlowPressable
-            key={deckType}
-            onPress={() => (isWordDeck(deckType) ? setPendingWordDeck(deckType) : onSelectDeck(deckType))}
-            accessibilityRole="button"
-            accessibilityLabel={accessibilityLabel}
-            glowColor={color}
-            style={[startScreenStyles.deckButton, isDeckGrid && startScreenStyles.deckGridButton, { backgroundColor: color }]}
-          >
-            <Text
-              numberOfLines={isDeckGrid || !caption ? 2 : 1}
-              adjustsFontSizeToFit={!isDeckGrid}
-              style={[
-                startScreenStyles.deckButtonLabel,
-                !caption && startScreenStyles.wordDeckButtonLabel,
-                !caption && deckOptions.length >= 3 && startScreenStyles.narrowWordDeckButtonLabel,
-                isDeckGrid && startScreenStyles.gridDeckButtonLabel,
-                !caption && startScreenStyles.wrappingDeckButtonLabel,
-                { color: deckTextColor(), fontFamily: getReaderFontFamily(label) },
-              ]}
+        {deckOptions.map(({ deckType, label, caption, accessibilityLabel, color }) => {
+          // Letters with Nekudos buttons show the nekudah the way its flashcards
+          // draw it, centered, with rectangle placeholders for the dot marks.
+          const buttonMark = getStandaloneNekudahForDeck(deckType);
+          return (
+            <GlowPressable
+              key={deckType}
+              onPress={() => (isWordDeck(deckType) ? setPendingWordDeck(deckType) : onSelectDeck(deckType))}
+              accessibilityRole="button"
+              accessibilityLabel={accessibilityLabel}
+              glowColor={color}
+              style={[startScreenStyles.deckButton, isDeckGrid && startScreenStyles.deckGridButton, { backgroundColor: color }]}
             >
-              {label}
-            </Text>
-            {caption && (
-              <Text style={[startScreenStyles.deckButtonCaption, { color: deckTextColor() }]}>{caption}</Text>
-            )}
-          </GlowPressable>
-        ))}
+              {buttonMark !== null ? (
+                <NekudahButtonMark card={buttonMark} color={deckTextColor()} />
+              ) : (
+                <Text
+                  numberOfLines={isDeckGrid || !caption ? 2 : 1}
+                  adjustsFontSizeToFit={!isDeckGrid}
+                  style={[
+                    startScreenStyles.deckButtonLabel,
+                    !caption && startScreenStyles.wordDeckButtonLabel,
+                    !caption && deckOptions.length >= 3 && startScreenStyles.narrowWordDeckButtonLabel,
+                    isDeckGrid && startScreenStyles.gridDeckButtonLabel,
+                    !caption && startScreenStyles.wrappingDeckButtonLabel,
+                    { color: deckTextColor(), fontFamily: getReaderFontFamily(label) },
+                  ]}
+                >
+                  {label}
+                </Text>
+              )}
+              {caption && (
+                <Text style={[startScreenStyles.deckButtonCaption, { color: deckTextColor() }]}>{caption}</Text>
+              )}
+            </GlowPressable>
+          );
+        })}
       </View>
       <View style={startScreenStyles.optionsPanel}>
         <ToggleRow

@@ -18,7 +18,13 @@ import {
   WORD_ROUND_MAX_COUNT,
   WORD_ROUND_MIN_COUNT,
 } from '../src/constants/sightWords';
-import { getCardsForDeck, getCardTextSize, getWordCardsForRound, isWordDeck } from '../src/utils';
+import {
+  getCardsForDeck,
+  getCardTextSize,
+  getStandaloneNekudahForDeck,
+  getWordCardsForRound,
+  isWordDeck,
+} from '../src/utils';
 
 // Vowel points, dagesh and the shin/sin dots: everything that is not a letter.
 const HEBREW_MARKS = /[֑-ׇ]/gu;
@@ -171,6 +177,32 @@ describe('word round sampling', () => {
   test('a Random Longer round can exceed the 15-word sample it deals by default', () => {
     expect(getCardsForDeck('wordsLonger')).toHaveLength(LONGER_WORDS_ROUND_SIZE);
     expect(getWordCardsForRound('wordsLonger', WORD_ROUND_MAX_COUNT)).toHaveLength(WORD_ROUND_MAX_COUNT);
+  });
+});
+
+describe('Letters with Nekudos menu glyphs', () => {
+  test('each nekudah deck button shows the card the nekudos flashcards deal', () => {
+    const standaloneCards = [...NEKUDOS_EASY, ...NEKUDOS_HARD];
+    const nekudahDeckTypes = [
+      'lettersNekudosKamatz', 'lettersNekudosPasach', 'lettersNekudosSegol',
+      'lettersNekudosChirik', 'lettersNekudosTzairai', 'lettersNekudosCholam',
+      'lettersNekudosVavCholam', 'lettersNekudosKubutz', 'lettersNekudosShva',
+      'lettersNekudosShuruk', 'lettersNekudosChatafPasach', 'lettersNekudosChatafSegol',
+      'lettersNekudosChatafKamatz',
+    ] as const;
+    const glyphs = nekudahDeckTypes.map((deckType) => getStandaloneNekudahForDeck(deckType));
+    // All thirteen nekudos show, each exactly as its standalone flashcard draws it.
+    for (const glyph of glyphs) {
+      expect(glyph).not.toBeNull();
+      expect(standaloneCards).toContain(glyph);
+    }
+    expect(new Set(glyphs).size).toBe(13);
+  });
+
+  test('Random and non-nekudah decks have no menu glyph', () => {
+    expect(getStandaloneNekudahForDeck('lettersNekudosRandom')).toBeNull();
+    expect(getStandaloneNekudahForDeck('hebrewBasic')).toBeNull();
+    expect(getStandaloneNekudahForDeck('wordsTwoLetters')).toBeNull();
   });
 });
 

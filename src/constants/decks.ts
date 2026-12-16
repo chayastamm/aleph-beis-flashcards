@@ -113,7 +113,7 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
     menuLabel: 'Letters with Nekudos',
     cardNoun: 'letters',
     // One deck per nekudah, then a deck that assigns a random nekudah to each letter.
-    // Text labels only, no nekudah preview glyphs, per Chaya.
+    // Buttons show the nekudah as the standalone flashcards draw it; Random keeps a text label.
     deckOptions: [
       { deckType: 'lettersNekudosKamatz', label: 'Kamatz', accessibilityLabel: 'Letters with kamatz', color: COLORS.red },
       { deckType: 'lettersNekudosPasach', label: 'Pasach', accessibilityLabel: 'Letters with pasach', color: COLORS.blue },

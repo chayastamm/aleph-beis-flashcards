@@ -1,9 +1,10 @@
 import { View } from 'react-native';
 
 // Standalone chirik and cholam are both a single dot on an invisible carrier, so
-// on their own they look identical. These cards draw the dot with a thin
-// rectangle as the letter placeholder, sitting where the vowel sits on a letter:
-// chirik centered below, cholam above the rectangle's left edge.
+// on their own they look identical. These cards draw the dot with a rectangle as
+// the letter placeholder, sitting where the vowel sits on a letter: chirik
+// centered below, cholam above the rectangle's left edge. The rectangle is 2:3
+// wide:tall so it can't be mistaken for a vav.
 export function RectanglePlaceholderMark({
   mark,
   color,
@@ -13,10 +14,11 @@ export function RectanglePlaceholderMark({
   color: string;
   height: number;
 }) {
-  const rectWidth = height * 0.14;
   const rectHeight = height * 0.8;
+  const rectWidth = rectHeight * (2 / 3);
   const dotSize = height * 0.15;
-  const width = height * 0.5;
+  // Wide enough to hold the wider rectangle with even margins on both sides.
+  const width = height * 0.85;
   const isChirik = mark === 'chirik';
   const cholamOverhang = dotSize * 0.7;
   const rectLeft = (width - rectWidth + (isChirik ? 0 : cholamOverhang)) / 2;

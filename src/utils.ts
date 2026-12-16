@@ -87,6 +87,16 @@ export function getWordCardsForRound(deckType: DeckType, cardCount: number): str
   return shuffled(pool).slice(0, Math.min(cardCount, pool.length));
 }
 
+// The standalone-nekudah card a Letters with Nekudos menu button shows, exactly
+// as the nekudos flashcards draw it: combining marks on the invisible no-break-
+// space carrier, shuruk and vav cholam as their vav forms. Null for decks that
+// have no single nekudah (Random, and every non-nekudah deck).
+export function getStandaloneNekudahForDeck(deckType: DeckType): string | null {
+  if (!isLettersNekudosDeck(deckType)) return null;
+  const mark = NEKUDAH_BY_DECK[deckType];
+  return mark.length > 1 ? mark : '\u00A0' + mark;
+}
+
 export function getCardsForDeck(deckType: DeckType): string[] {
   if (deckType === 'lettersNekudosRandom') return lettersWithRandomNekudos();
   if (isLettersNekudosDeck(deckType)) return lettersWithNekudah(NEKUDAH_BY_DECK[deckType]);
@@ -127,7 +137,7 @@ export function isStandaloneMark(card: string): boolean {
 }
 
 // Standalone chirik and cholam are both one dot on the invisible carrier, so
-// their cards draw the dot with a thin rectangle as the letter placeholder.
+// their cards draw the dot with a 2:3 rectangle as the letter placeholder.
 export function getRectanglePlaceholderMark(card: string): 'chirik' | 'cholam' | null {
   if (card === '\u00A0' + NEKUDAH_MARKS.chirik) return 'chirik';
   if (card === '\u00A0' + NEKUDAH_MARKS.cholam) return 'cholam';
@@ -276,7 +286,11 @@ export function formatElapsedDuration(elapsedMs: number): string {
 const PLAY_HEADER_HEIGHT = 124;
 const PLAY_FOOTER_HEIGHT = 200;
 const MAX_CARD_WIDTH = 360;
-const CARD_ASPECT_RATIO = 0.72; // width / height
+export const CARD_ASPECT_RATIO = 0.72; // width / height
+
+// The letter-placeholder rectangle on standalone chirik and cholam drawings,
+// as a fraction of the width of the surface (card or button) it draws on.
+export const RECTANGLE_PLACEHOLDER_HEIGHT_TO_SURFACE_WIDTH = 0.75;
 
 // Fit the card between the header and footer buttons on any screen size.
 export function getCardSize(

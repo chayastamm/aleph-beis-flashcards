@@ -16,11 +16,12 @@ import {
   getCardTextSize,
   getFlashcardTextColor,
   getRectanglePlaceholderMark,
+  RECTANGLE_PLACEHOLDER_HEIGHT_TO_SURFACE_WIDTH,
   getStandaloneMarkLayout,
   getTextColorOn,
 } from '../utils';
 
-const RECTANGLE_PLACEHOLDER_HEIGHT_TO_CARD_WIDTH = 0.75;
+
 
 export function PlayScreen({
   cardNoun,
@@ -166,7 +167,7 @@ export function PlayScreen({
             <RectanglePlaceholderMark
               mark={rectanglePlaceholderMark}
               color={cardTextColor}
-              height={cardSize.width * RECTANGLE_PLACEHOLDER_HEIGHT_TO_CARD_WIDTH}
+              height={cardSize.width * RECTANGLE_PLACEHOLDER_HEIGHT_TO_SURFACE_WIDTH}
             />
           ) : (
             <Text
