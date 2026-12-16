@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Subject, SUBJECT_OPTIONS } from '../constants/decks';
@@ -8,6 +8,10 @@ import { GlowPressable } from './GlowPressable';
 import { SubjectLogo } from './SubjectLogo';
 
 const MENU_OPEN_DURATION_MS = 160;
+
+// iOS fires a synthetic click at the tap point right after touchend. Without this
+// guard the same tap toggles the menu twice: it flashes open, then instantly closes.
+const DOUBLE_FIRE_GUARD_MS = 500;
 
 // The four-square icon in the top-right corner of every screen, and the menu of flashcard subjects it opens.
 export function SubjectMenu({
@@ -20,6 +24,14 @@ export function SubjectMenu({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const safeAreaInsets = useSafeAreaInsets();
   const menuOpenProgress = useState(() => new Animated.Value(0))[0];
+  const lastToggleAt = useRef(0);
+
+  const toggleMenu = () => {
+    const now = Date.now();
+    if (now - lastToggleAt.current < DOUBLE_FIRE_GUARD_MS) return;
+    lastToggleAt.current = now;
+    setIsMenuOpen(!isMenuOpen);
+  };
 
   // Grow the menu out of the icon each time it opens.
   useEffect(() => {
@@ -59,7 +71,7 @@ export function SubjectMenu({
       )}
       <View style={subjectMenuStyles.anchor}>
         <GlowPressable
-          onPress={() => setIsMenuOpen(!isMenuOpen)}
+          onPress={toggleMenu}
           accessibilityRole="button"
           accessibilityLabel="Choose flashcards"
           accessibilityState={{ expanded: isMenuOpen }}

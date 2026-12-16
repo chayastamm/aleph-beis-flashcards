@@ -69,7 +69,11 @@ export function StartScreen({
               accessibilityRole="button"
               accessibilityLabel={accessibilityLabel}
               glowColor={color}
-              style={[startScreenStyles.deckButton, isDeckGrid && startScreenStyles.deckGridButton, { backgroundColor: color }]}
+              style={[
+                startScreenStyles.deckButton,
+                isDeckGrid ? startScreenStyles.deckGridButton : startScreenStyles.uniformDeckButtonHeight,
+                { backgroundColor: color },
+              ]}
             >
               {buttonMark !== null ? (
                 <NekudahButtonMark card={buttonMark} color={deckTextColor()} />

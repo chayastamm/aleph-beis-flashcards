@@ -26,6 +26,9 @@ export const startScreenStyles = StyleSheet.create({
     justifyContent: 'center',
     elevation: 6,
   },
+  // Text-only menus (Nekudos, words) stay as tall as the letters page's buttons,
+  // which get their height from a big label plus a caption: 105px on a phone.
+  uniformDeckButtonHeight: { minHeight: 105 },
   deckButtonLabel: { fontSize: 32, fontFamily: READER_FONT_FAMILY },
   // Word labels like "Easy" or "11 - 20" are wider than "ABC", so they're smaller to stay on one line.
   wordDeckButtonLabel: { fontSize: 26 },

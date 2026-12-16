@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SubjectMenu } from './components/SubjectMenu';
 import { HomeIconButton } from './components/HomeIconButton';
-import { SettingsMenu } from './components/SettingsMenu';
+import { SettingsMenu, SettingsMenuPanel } from './components/SettingsMenu';
 import { DeckType, Subject } from './constants/decks';
 import { useSoundEffects } from './hooks/useSoundEffects';
 import { FinishScreen } from './screens/FinishScreen';
@@ -37,6 +37,7 @@ export function Game() {
   const [isSoundEnabled, setIsSoundEnabled] = useState(false);
   // True once the current screen scrolls, so the top bar shows its background.
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   // The cards in this round, in deck order, and the ones missed when auto-redo is off.
   const [roundCards, setRoundCards] = useState<string[]>([]);
   // The full deck the round came from, kept for the results grid. A retry round keeps
@@ -77,6 +78,7 @@ export function Game() {
     setEndedEarlyFromCount(null);
     setPausedAt(null);
     setIsScrolled(false);
+    setIsSettingsOpen(false);
     setRoundStartTime(Date.now());
     setCurrentScreen('play');
   };
@@ -84,6 +86,7 @@ export function Game() {
   const showFinish = () => {
     setElapsedMs((pausedAt ?? Date.now()) - roundStartTime);
     setPausedAt(null);
+    setIsSettingsOpen(false);
     setCurrentScreen('finish');
   };
 
@@ -155,6 +158,7 @@ export function Game() {
 
   const goHome = () => {
     setIsScrolled(false);
+    setIsSettingsOpen(false);
     setCurrentScreen('start');
   };
 
@@ -225,8 +229,11 @@ export function Game() {
             and scrolled content flows underneath it. */}
         <View pointerEvents="box-none" style={[topBarStyles.bar, isScrolled && topBarStyles.barScrolled]}>
           <HomeIconButton onPress={goHome} />
-          <SettingsMenu
-            key={currentScreen}
+          <SettingsMenu isOpen={isSettingsOpen} onToggle={() => setIsSettingsOpen((open) => !open)} />
+        </View>
+        {/* Root-level panel: floats at the screen's left edge, tap outside closes it. */}
+        {isSettingsOpen && (
+          <SettingsMenuPanel
             cardNoun={cardNoun}
             isTimedModeEnabled={isTimedModeEnabled}
             onTimedModeChange={setIsTimedModeEnabled}
@@ -234,8 +241,9 @@ export function Game() {
             onAutoRedoChange={setIsAutoRedoEnabled}
             isSoundEnabled={isSoundEnabled}
             onSoundChange={setIsSoundEnabled}
+            onClose={() => setIsSettingsOpen(false)}
           />
-        </View>
+        )}
         <SubjectMenu selectedSubject={subject} onSelectSubject={selectSubject} />
       </View>
     </View>

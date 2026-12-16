@@ -1,17 +1,23 @@
 import { StyleSheet } from 'react-native';
 import { COLORS } from '../constants/theme';
-import { HOME_ICON_SIZE, SCREEN_TOP_INSET } from './homeIconButton.styles';
+import { HOME_ICON_SIZE, SCREEN_EDGE_INSET, SCREEN_TOP_INSET } from './homeIconButton.styles';
+
+// The bar's full height: its top padding, the icon row, and its bottom padding.
+// Screens that don't scroll use this to clear the floating bar entirely.
+export const TOP_BAR_HEIGHT = SCREEN_TOP_INSET + HOME_ICON_SIZE + 6;
 
 export const settingsMenuStyles = StyleSheet.create({
-  // Drops from the gear, wide enough for the longest toggle label.
+  // Covers the whole screen behind the open settings menu, above the other icons,
+  // so a tap anywhere else closes it. Rendered at the app root, not inside the bar.
+  backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 12 },
+  // Floats at the left edge of the screen, dropping from just under the top bar.
   menu: {
     position: 'absolute',
-    top: HOME_ICON_SIZE + 14,
-    left: 0,
-    zIndex: 12,
+    top: TOP_BAR_HEIGHT + 4,
+    left: SCREEN_EDGE_INSET,
+    zIndex: 13,
     minWidth: 320,
     paddingVertical: 4,
-    transformOrigin: 'top left',
   },
   row: { paddingHorizontal: 12 },
 });

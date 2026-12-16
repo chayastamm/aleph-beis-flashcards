@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { COLORS, FLASHCARD_FONT_FAMILY } from '../constants/theme';
-import { MENU_ICON_CLEARANCE } from './subjectMenu.styles';
+import { TOP_BAR_HEIGHT } from './settingsMenu.styles';
 
 export const playScreenStyles = StyleSheet.create({
   header: {
@@ -8,15 +8,19 @@ export const playScreenStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 12,
+    // Clears the floating icon bar above, so the counter and the progress bar
+    // sit beneath the icons with even vertical spacing.
+    paddingTop: TOP_BAR_HEIGHT + 8,
   },
-  headerSide: { flex: 1 },
-  // The subject menu icon sits in the top-right corner, so the timer goes just left of it.
-  headerRightSide: { alignItems: 'flex-end', paddingRight: MENU_ICON_CLEARANCE },
-  // Centers the card counter in the header no matter what the sides hold.
+  // minHeight keeps the header the same height whether or not the timer is showing,
+  // so the centered counter has an even margin above and below it either way.
+  headerSide: { flex: 1, minHeight: 40 },
+  headerRightSide: { alignItems: 'flex-end' },
+  // Centers the card counter in the header's content box (below the icon bar)
+  // no matter what the sides hold.
   progressCenter: {
     position: 'absolute',
-    top: 0,
+    top: TOP_BAR_HEIGHT + 8,
     bottom: 0,
     left: 0,
     right: 0,

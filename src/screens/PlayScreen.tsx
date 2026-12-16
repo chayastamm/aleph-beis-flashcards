@@ -88,9 +88,9 @@ export function PlayScreen({
     <View style={commonStyles.fill}>
       <View style={playScreenStyles.header}>
         <View style={playScreenStyles.headerSide} />
-        {/* Tapping the counter lets the player choose how many cards to play. It is absolutely centered:
-            the right side's menu clearance would otherwise push it off middle. box-none lets
-            taps through to the home button and timer beside it. */}
+        {/* Tapping the counter lets the player choose how many cards to play. It is absolutely centered
+            inside the header's content box (below the icon bar): the sides would otherwise push it off
+            middle. box-none lets taps through to whatever sits beside it. */}
         <View pointerEvents="box-none" style={playScreenStyles.progressCenter}>
         <GlowPressable
           onPress={() => setIsCardCountPickerOpen(true)}
