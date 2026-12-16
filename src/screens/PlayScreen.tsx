@@ -17,6 +17,7 @@ import {
   getCardDisplayName,
   getCardSize,
   getCardTextSize,
+  getFlashcardTextColor,
   getRectanglePlaceholderMark,
   getStandaloneMarkLayout,
   getTextColorOn,
@@ -63,7 +64,7 @@ export function PlayScreen({
 }) {
   const currentCard = remainingCards[0];
   const cardColor = getCardColor(currentCard);
-  const cardTextColor = getTextColorOn(cardColor);
+  const cardTextColor = getFlashcardTextColor(currentCard, cardColor);
   const completedCardCount = totalCardCount - remainingCards.length;
   const isPaused = roundStartTime !== null && pausedAt !== null;
   // The round can shrink down to the cards already done plus the one showing.

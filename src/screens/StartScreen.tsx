@@ -5,6 +5,7 @@ import { HomeIconButton } from '../components/HomeIconButton';
 import { SubjectLogo } from '../components/SubjectLogo';
 import { ToggleRow } from '../components/ToggleRow';
 import { DeckType, Subject } from '../constants/decks';
+import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
 import { startScreenStyles } from '../styles/startScreen.styles';
@@ -35,6 +36,10 @@ export function StartScreen({
   onSoundChange: (isEnabled: boolean) => void;
 }) {
   const { cardNoun, deckOptions } = getSubjectOption(subject);
+  // The Hebrew menus (Letters, Nekudos, Letters with Nekudos) label their decks in ink:
+  // it beats white on average contrast across the button colors, and one color reads calmer.
+  const isHebrewSubject = subject === 'letters' || subject === 'numbers' || subject === 'shapes';
+  const deckTextColor = (color: string) => (isHebrewSubject ? COLORS.ink : getTextColorOn(color));
   const capitalizedCardNoun = cardNoun.charAt(0).toUpperCase() + cardNoun.slice(1);
   const logoScale = useState(() => new Animated.Value(1))[0];
 
@@ -79,13 +84,13 @@ export function StartScreen({
                 startScreenStyles.deckButtonLabel,
                 !caption && startScreenStyles.wordDeckButtonLabel,
                 !caption && deckOptions.length >= 3 && startScreenStyles.narrowWordDeckButtonLabel,
-                { color: getTextColorOn(color), fontFamily: getReaderFontFamily(label) },
+                { color: deckTextColor(color), fontFamily: getReaderFontFamily(label) },
               ]}
             >
               {label}
             </Text>
             {caption && (
-              <Text style={[startScreenStyles.deckButtonCaption, { color: getTextColorOn(color) }]}>{caption}</Text>
+              <Text style={[startScreenStyles.deckButtonCaption, { color: deckTextColor(color) }]}>{caption}</Text>
             )}
           </GlowPressable>
         ))}

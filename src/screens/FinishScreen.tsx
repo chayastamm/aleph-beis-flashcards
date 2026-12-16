@@ -9,7 +9,7 @@ import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
 import { finishScreenStyles } from '../styles/finishScreen.styles';
 import { homeIconButtonStyles } from '../styles/homeIconButton.styles';
-import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getRectanglePlaceholderMark, getTextColorOn, hasHebrewText, isStandaloneMark } from '../utils';
+import { formatElapsedDuration, getCardDisplayName, getCompletionCards, getFlashcardTextColor, getRectanglePlaceholderMark, getTextColorOn, hasHebrewText, isStandaloneMark } from '../utils';
 
 export function FinishScreen({
   cardNoun,
@@ -90,7 +90,7 @@ export function FinishScreen({
               {getCompletionCards(deckCards, skippedCards).map((card) => {
                 const isMissed = missedCards.includes(card);
                 const rectanglePlaceholderMark = getRectanglePlaceholderMark(card);
-                const chipTextColor = getTextColorOn(isMissed ? COLORS.red : COLORS.green);
+                const chipTextColor = getFlashcardTextColor(card, isMissed ? COLORS.red : COLORS.green);
                 return (
                   <View
                     key={card}
