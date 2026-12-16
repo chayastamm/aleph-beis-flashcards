@@ -151,15 +151,23 @@ export function StartScreen({
           onChange={onSoundChange}
         />
       </View>
-      <HomeIconButton onPress={onHome} style={homeIconButtonStyles.topLeftCorner} />
     </>
   );
+  // The home button sits outside the scrolling content so it stays put on tall menus.
   if (isDeckGrid) {
     return (
-      <ScrollView style={commonStyles.fill} contentContainerStyle={startScreenStyles.gridScrollContent}>
-        {body}
-      </ScrollView>
+      <View style={commonStyles.fill}>
+        <ScrollView style={commonStyles.fill} contentContainerStyle={startScreenStyles.gridScrollContent}>
+          {body}
+        </ScrollView>
+        <HomeIconButton onPress={onHome} style={homeIconButtonStyles.topLeftCorner} />
+      </View>
     );
   }
-  return <View style={commonStyles.centeredContent}>{body}</View>;
+  return (
+    <View style={commonStyles.centeredContent}>
+      {body}
+      <HomeIconButton onPress={onHome} style={homeIconButtonStyles.topLeftCorner} />
+    </View>
+  );
 }

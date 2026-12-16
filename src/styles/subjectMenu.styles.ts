@@ -25,7 +25,8 @@ export const subjectMenuStyles = StyleSheet.create({
     alignItems: 'flex-end',
   },
 
-  iconButton: { padding: ICON_BUTTON_PADDING, borderRadius: 12 },
+  // The background matches the screen's, so it's invisible until scrolling content slides under it.
+  iconButton: { padding: ICON_BUTTON_PADDING, borderRadius: 12, backgroundColor: COLORS.background },
   iconGrid: {
     width: GRID_SQUARE_SIZE * 2 + GRID_GAP,
     flexDirection: 'row',
