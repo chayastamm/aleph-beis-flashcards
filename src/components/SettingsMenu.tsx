@@ -39,8 +39,7 @@ export function SettingsMenu({ isOpen, onToggle }: { isOpen: boolean; onToggle: 
   );
 }
 
-// The settings menu itself: the timer, redo, and sound toggles that used to sit on
-// the home screens. Rendered at the app root so the backdrop covers the whole screen
+// Rendered at the app root so the settings backdrop covers the whole screen
 // (a tap anywhere outside closes it) and the menu floats all the way to the left.
 export function SettingsMenuPanel({
   cardNoun,
@@ -50,6 +49,8 @@ export function SettingsMenuPanel({
   onAutoRedoChange,
   isSoundEnabled,
   onSoundChange,
+  areEnglishTitlesEnabled,
+  onEnglishTitlesChange,
   onClose,
 }: {
   cardNoun: string;
@@ -59,6 +60,8 @@ export function SettingsMenuPanel({
   onAutoRedoChange: (isEnabled: boolean) => void;
   isSoundEnabled: boolean;
   onSoundChange: (isEnabled: boolean) => void;
+  areEnglishTitlesEnabled: boolean;
+  onEnglishTitlesChange: (isEnabled: boolean) => void;
   onClose: () => void;
 }) {
   const capitalizedCardNoun = cardNoun.charAt(0).toUpperCase() + cardNoun.slice(1);
@@ -88,6 +91,14 @@ export function SettingsMenuPanel({
           label="Sound Effects"
           isEnabled={isSoundEnabled}
           onChange={onSoundChange}
+          style={settingsMenuStyles.row}
+        />
+        <View style={startScreenStyles.optionsDivider} />
+        <ToggleRow
+          iconName="text"
+          label="English titles for Letters/Nekudos"
+          isEnabled={areEnglishTitlesEnabled}
+          onChange={onEnglishTitlesChange}
           style={settingsMenuStyles.row}
         />
       </View>
