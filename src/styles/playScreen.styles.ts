@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FLASHCARD_FONT_FAMILY } from '../constants/theme';
+import { COLORS, FLASHCARD_FONT_FAMILY, READER_FONT_FAMILY } from '../constants/theme';
 import { HOME_ICON_SIZE, SCREEN_TOP_INSET } from './homeIconButton.styles';
 
 export const playScreenStyles = StyleSheet.create({
@@ -68,7 +68,15 @@ export const playScreenStyles = StyleSheet.create({
     borderColor: COLORS.ink,
   },
   cardText: { fontFamily: FLASHCARD_FONT_FAMILY, includeFontPadding: false },
-  // Pinned to the bottom of the card so the drawing above it doesn't move when the name appears.
+  titledGlyph: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  englishTitle: {
+    fontFamily: READER_FONT_FAMILY,
+    fontSize: 24,
+    lineHeight: 30,
+    marginHorizontal: 8,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
 
   footer: {
     flexDirection: 'row',
