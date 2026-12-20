@@ -6,6 +6,7 @@ import { CardCountPicker } from '../components/CardCountPicker';
 import { ElapsedTimer } from '../components/ElapsedTimer';
 import { GlowPressable } from '../components/GlowPressable';
 import { StandaloneNekudah } from '../components/StandaloneNekudah';
+import { Subject } from '../constants/decks';
 import { WORD_ROUND_MAX_COUNT, WORD_ROUND_MIN_COUNT } from '../constants/sightWords';
 import { COLORS } from '../constants/theme';
 import { commonStyles } from '../styles/common.styles';
@@ -14,6 +15,7 @@ import {
   getCardColor,
   getCardSize,
   getCardTextSize,
+  getEnglishFlashcardTitle,
   getFlashcardTextColor,
   getTextColorOn,
 } from '../utils';
@@ -21,7 +23,9 @@ import {
 
 
 export function PlayScreen({
+  subject,
   cardNoun,
+  areEnglishTitlesEnabled,
   isWordDeck,
   remainingCards,
   totalCardCount,
@@ -34,6 +38,8 @@ export function PlayScreen({
   onEndEarly,
   onChangeCardCount,
 }: {
+  subject: Subject;
+  areEnglishTitlesEnabled: boolean;
   // Plural word for the cards, e.g. "letters".
   cardNoun: string;
   // Word decks can grow or shrink the round from the counter's picker; other decks only shrink.
@@ -68,7 +74,13 @@ export function PlayScreen({
   const safeAreaInsets = useSafeAreaInsets();
   const cardSize = getCardSize(windowWidth, windowHeight, safeAreaInsets);
   const cardTextSize = getCardTextSize(currentCard, cardSize.width);
-  const showStandaloneNekudah = cardNoun === 'nekudos';
+  const showStandaloneNekudah = subject === 'nekudos';
+  const englishTitle = areEnglishTitlesEnabled ? getEnglishFlashcardTitle(subject, currentCard) : undefined;
+  const glyph = showStandaloneNekudah ? (
+    <StandaloneNekudah card={currentCard} color={cardTextColor} size={cardSize.width * 0.9} />
+  ) : (
+    <Text style={[playScreenStyles.cardText, cardTextSize, { color: cardTextColor }]}>{currentCard}</Text>
+  );
 
   // Animate each new card in. Keyed on the deck array (new on every tap), so a lone repeated card still animates.
   useEffect(() => {
@@ -164,14 +176,12 @@ export function PlayScreen({
             },
           ]}
         >
-          {showStandaloneNekudah ? (
-            <StandaloneNekudah card={currentCard} color={cardTextColor} size={cardSize.width * 0.9} />
-          ) : (
-            <Text style={[playScreenStyles.cardText, cardTextSize, { color: cardTextColor }]}
-            >
-              {currentCard}
-            </Text>
-          )}
+          {englishTitle ? (
+            <>
+              <View style={playScreenStyles.titledGlyph}>{glyph}</View>
+              <Text style={[playScreenStyles.englishTitle, { color: cardTextColor }]}>{englishTitle}</Text>
+            </>
+          ) : glyph}
         </Animated.View>
         )}
       </View>

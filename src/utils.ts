@@ -147,6 +147,31 @@ export function getStandaloneNekudahForDeck(deckType: DeckType): string | null {
   return mark.length > 1 ? mark : '\u00A0' + mark;
 }
 
+const ENGLISH_LETTER_TITLES = new Map<string, string>([
+  ['א', 'Aleph'], ['בּ', 'Beis'], ['ב', 'Veis'], ['ג', 'Gimmel'], ['ד', 'Daled'],
+  ['ה', 'Hei'], ['ו', 'Vav'], ['ז', 'Zayin'], ['ח', 'Ches'], ['ט', 'Tes'],
+  ['י', 'Yud'], ['כּ', 'Kaf'], ['כ', 'Chaf'], ['ל', 'Lamed'], ['מ', 'Mem'],
+  ['נ', 'Nun'], ['ס', 'Samech'], ['ע', 'Ayin'], ['פּ', 'Pei'], ['פ', 'Fei'],
+  ['צ', 'Tzadi'], ['ק', 'Kuf'], ['ר', 'Reish'], ['שׁ', 'Shin'], ['שׂ', 'Sin'],
+  ['תּ', 'Tav'], ['ת', 'Sav'],
+  ['ךּ', 'Final Kaf'], ['ך', 'Final Chaf'], ['ם', 'Final Mem'], ['ן', 'Final Nun'],
+  ['ףּ', 'Final Pei'], ['ף', 'Final Fei'], ['ץ', 'Final Tzadi'],
+]);
+
+// Use the same spelling as the existing vowel deck names.
+const ENGLISH_NEKUDAH_TITLES = new Map(
+  getSubjectOption('lettersNekudos').deckOptions.flatMap(({ deckType, label }) => {
+    const card = getStandaloneNekudahForDeck(deckType);
+    return card === null ? [] : [[card, label] as const];
+  }),
+);
+
+export function getEnglishFlashcardTitle(subject: Subject, card: string): string | undefined {
+  if (subject === 'letters') return ENGLISH_LETTER_TITLES.get(card);
+  if (subject === 'nekudos') return ENGLISH_NEKUDAH_TITLES.get(card);
+  return undefined;
+}
+
 export function getCardsForDeck(deckType: DeckType): string[] {
   if (deckType === 'lettersNekudosRandom') return lettersWithRandomNekudos();
   if (isLettersNekudosDeck(deckType)) return lettersWithNekudah(NEKUDAH_BY_DECK[deckType]);
