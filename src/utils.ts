@@ -153,9 +153,9 @@ const ENGLISH_LETTER_TITLES = new Map<string, string>([
   ['י', 'Yud'], ['כּ', 'Kaf'], ['כ', 'Chaf'], ['ל', 'Lamed'], ['מ', 'Mem'],
   ['נ', 'Nun'], ['ס', 'Samech'], ['ע', 'Ayin'], ['פּ', 'Pei'], ['פ', 'Fei'],
   ['צ', 'Tzadi'], ['ק', 'Kuf'], ['ר', 'Reish'], ['שׁ', 'Shin'], ['שׂ', 'Sin'],
-  ['תּ', 'Tav'], ['ת', 'Sav'],
-  ['ךּ', 'Final Kaf'], ['ך', 'Final Chaf'], ['ם', 'Final Mem'], ['ן', 'Final Nun'],
-  ['ףּ', 'Final Pei'], ['ף', 'Final Fei'], ['ץ', 'Final Tzadi'],
+  ['תּ', 'Taf'], ['ת', 'Saf'],
+  ['ךּ', 'Ende Kaf'], ['ך', 'Ende Chaf'], ['ם', 'Ende Mem'], ['ן', 'Ende Nun'],
+  ['ףּ', 'Ende Pei'], ['ף', 'Ende Fei'], ['ץ', 'Ende Tzadi'],
 ]);
 
 // Use the same spelling as the existing vowel deck names.
