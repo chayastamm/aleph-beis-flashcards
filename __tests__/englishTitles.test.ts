@@ -15,7 +15,17 @@ describe('English flashcard titles', () => {
 
   test('keeps letter dots and ending forms distinct', () => {
     expect(['בּ', 'ב', 'שׁ', 'שׂ', 'ךּ', 'ך'].map((card) => getEnglishFlashcardTitle('letters', card)))
-      .toEqual(['Beis', 'Veis', 'Shin', 'Sin', 'Final Kaf', 'Final Chaf']);
+      .toEqual(['Beis', 'Veis', 'Shin', 'Sin', 'Ende Kaf', 'Ende Chaf']);
+  });
+
+  test('uses Ende for all ending-letter card titles', () => {
+    expect(['ךּ', 'ך', 'ם', 'ן', 'ףּ', 'ף', 'ץ'].map((card) => getEnglishFlashcardTitle('letters', card)))
+      .toEqual(['Ende Kaf', 'Ende Chaf', 'Ende Mem', 'Ende Nun', 'Ende Pei', 'Ende Fei', 'Ende Tzadi']);
+  });
+
+  test('uses the f spelling for Sav and Tav, preserving Vav', () => {
+    expect(['ת', 'תּ', 'ו'].map((card) => getEnglishFlashcardTitle('letters', card)))
+      .toEqual(['Saf', 'Taf', 'Vav']);
   });
 
   test('uses the app’s existing vowel names', () => {
