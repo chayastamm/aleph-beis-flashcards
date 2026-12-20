@@ -36,6 +36,7 @@ export function Game() {
   // On: missed cards go to the back of the deck. Off: each card shows once and the score is tallied.
   const [isAutoRedoEnabled, setIsAutoRedoEnabled] = useState(false);
   const [isSoundEnabled, setIsSoundEnabled] = useState(false);
+  const [areEnglishTitlesEnabled, setAreEnglishTitlesEnabled] = useState(false);
   // True once the current screen scrolls, so the top bar shows its background.
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -182,7 +183,9 @@ export function Game() {
         )}
         {currentScreen === 'play' && remainingCards.length > 0 && (
           <PlayScreen
+            subject={subject}
             cardNoun={cardNoun}
+            areEnglishTitlesEnabled={areEnglishTitlesEnabled}
             isWordDeck={isWordDeck(deckType)}
             remainingCards={remainingCards}
             totalCardCount={roundCards.length}
@@ -237,6 +240,8 @@ export function Game() {
             onAutoRedoChange={setIsAutoRedoEnabled}
             isSoundEnabled={isSoundEnabled}
             onSoundChange={setIsSoundEnabled}
+            areEnglishTitlesEnabled={areEnglishTitlesEnabled}
+            onEnglishTitlesChange={setAreEnglishTitlesEnabled}
             onClose={() => setIsSettingsOpen(false)}
           />
         )}
