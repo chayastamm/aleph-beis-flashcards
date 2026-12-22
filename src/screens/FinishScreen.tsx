@@ -47,6 +47,7 @@ export function FinishScreen({
   onScrollChange?: (isScrolled: boolean) => void;
 }) {
   const roundCardCount = roundCards.length;
+  const hasScoredCards = roundCardCount > 0;
   const isHebrewDeck = deckCards.some(hasHebrewText);
   const hasMissedCards = missedCards !== null && missedCards.length > 0;
   // Word decks report only how many were right; the per-card chips stay hidden.
@@ -61,28 +62,34 @@ export function FinishScreen({
 
   return (
     <View style={commonStyles.fill}>
-      <Confetti />
+      {hasScoredCards && <Confetti />}
       <ScrollView
         contentContainerStyle={finishScreenStyles.scrollContent}
         onScroll={(event) => onScrollChange?.(event.nativeEvent.contentOffset.y > 8)}
         scrollEventThrottle={32}
       >
-        <Animated.Text
-          style={[
-            finishScreenStyles.trophy,
-            hasMissedCards && finishScreenStyles.trophySmall,
-            { transform: [{ scale: trophyEntrance.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] },
-          ]}
-        >
-          🏆
-        </Animated.Text>
-        <Text style={finishScreenStyles.title}>{isLowScore ? 'Nice try!' : 'Great job!'}</Text>
+        {hasScoredCards && (
+          <Animated.Text
+            style={[
+              finishScreenStyles.trophy,
+              hasMissedCards && finishScreenStyles.trophySmall,
+              { transform: [{ scale: trophyEntrance.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] },
+            ]}
+          >
+            🏆
+          </Animated.Text>
+        )}
+        <Text style={finishScreenStyles.title}>
+          {!hasScoredCards ? 'Round complete' : isLowScore ? 'Nice try!' : 'Great job!'}
+        </Text>
         <Text style={finishScreenStyles.scoreText}>
-          {missedCards !== null
-            ? `You got ${roundCardCount - missedCards.length}/${roundCardCount} right!`
-            : endedEarlyFromCount !== null
-              ? `You did ${roundCardCount} of ${endedEarlyFromCount} ${cardNoun}!`
-              : `You did all ${roundCardCount} ${cardNoun}!`}
+          {!hasScoredCards
+            ? 'No cards scored.'
+            : missedCards !== null
+              ? `You got ${roundCardCount - missedCards.length}/${roundCardCount} right!`
+              : endedEarlyFromCount !== null
+                ? `You did ${roundCardCount} of ${endedEarlyFromCount} ${cardNoun}!`
+                : `You did all ${roundCardCount} ${cardNoun}!`}
         </Text>
         {missedCards !== null && endedEarlyFromCount !== null && (
           <Text style={finishScreenStyles.endedEarlyText}>

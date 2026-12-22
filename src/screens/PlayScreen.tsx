@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CardCountPicker } from '../components/CardCountPicker';
@@ -33,6 +33,7 @@ export function PlayScreen({
   pausedAt,
   onGotIt,
   onTryAgain,
+  onSkip,
   onPause,
   onResume,
   onEndEarly,
@@ -52,6 +53,7 @@ export function PlayScreen({
   pausedAt: number | null;
   onGotIt: () => void;
   onTryAgain: () => void;
+  onSkip: () => void;
   onPause: () => void;
   onResume: () => void;
   onEndEarly: () => void;
@@ -179,7 +181,7 @@ export function PlayScreen({
           {englishTitle ? (
             <>
               <View style={playScreenStyles.titledGlyph}>{glyph}</View>
-              <Text style={[playScreenStyles.englishTitle, { color: cardTextColor }]}>{englishTitle}</Text>
+              <Text style={[playScreenStyles.englishText, playScreenStyles.englishTitle, { color: cardTextColor }]}>{englishTitle}</Text>
             </>
           ) : glyph}
         </Animated.View>
@@ -199,6 +201,17 @@ export function PlayScreen({
           >
             <Ionicons name="close" size={56} color={COLORS.white} />
           </GlowPressable>
+        </View>
+        <View pointerEvents="box-none" style={playScreenStyles.skipPosition}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Skip"
+            onPress={onSkip}
+            disabled={isPaused}
+            style={({ pressed }) => [playScreenStyles.skipButton, pressed && playScreenStyles.skipPressed]}
+          >
+            <Text style={[playScreenStyles.englishText, playScreenStyles.skipText]}>Skip</Text>
+          </Pressable>
         </View>
         <View style={playScreenStyles.footerItem}>
           <Text style={[playScreenStyles.footerLabel, playScreenStyles.gotItLabel]}>Got it!</Text>

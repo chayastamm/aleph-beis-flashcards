@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, ScrollView, Text, View } from 'react-native';
+import { Animated, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { COLORS } from '../constants/theme';
 import { GlowPressable } from '../components/GlowPressable';
 import { SubjectLogo } from '../components/SubjectLogo';
@@ -23,6 +23,8 @@ export function StartScreen({
   onScrollChange?: (isScrolled: boolean) => void;
 }) {
   const { deckOptions } = getSubjectOption(subject);
+  const { width } = useWindowDimensions();
+  const hasCompactLettersGrid = subject === 'letters' && width < 370;
   // Every menu labels its decks in ink: it beats white on average contrast across
   // the button colors, and one color reads calmer than a per-button white/black mix.
   const deckTextColor = COLORS.ink;
@@ -30,8 +32,8 @@ export function StartScreen({
 
   // A menu that can't scroll is never scrolled.
   useEffect(() => {
-    if (deckOptions.length <= 4) onScrollChange?.(false);
-  }, [deckOptions.length, onScrollChange]);
+    if (!hasCompactLettersGrid && deckOptions.length <= 4) onScrollChange?.(false);
+  }, [deckOptions.length, hasCompactLettersGrid, onScrollChange]);
 
   useEffect(() => {
     const pulseLoop = Animated.loop(
@@ -57,7 +59,7 @@ export function StartScreen({
       <Animated.View style={{ transform: [{ scale: logoScale }] }}>
         <SubjectLogo subject={subject} style={startScreenStyles.logo} />
       </Animated.View>
-      <View style={[startScreenStyles.deckButtonRow, isDeckGrid && startScreenStyles.deckButtonGrid]}>
+      <View style={[startScreenStyles.deckButtonRow, (isDeckGrid || hasCompactLettersGrid) && startScreenStyles.deckButtonGrid]}>
         {deckOptions.map(({ deckType, label, caption, accessibilityLabel, color }) => {
           // Letters with Nekudos buttons show the nekudah the way its flashcards
           // draw it, centered, with rectangle placeholders for the dot marks.
@@ -72,6 +74,7 @@ export function StartScreen({
               style={[
                 startScreenStyles.deckButton,
                 isDeckGrid ? startScreenStyles.deckGridButton : startScreenStyles.uniformDeckButtonHeight,
+                hasCompactLettersGrid && startScreenStyles.compactLettersButton,
                 { backgroundColor: color },
               ]}
             >
@@ -103,7 +106,7 @@ export function StartScreen({
     </>
   );
   // The scroll report drives the top bar's background; the icons themselves sit in the bar.
-  if (isDeckGrid) {
+  if (isDeckGrid || hasCompactLettersGrid) {
     return (
       <View style={commonStyles.fill}>
         <ScrollView
