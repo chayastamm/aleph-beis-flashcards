@@ -16,6 +16,7 @@ export const startScreenStyles = StyleSheet.create({
   // Many-button decks (Letters with Nekudos) wrap into a grid instead of one row.
   deckButtonGrid: { flexWrap: 'wrap', justifyContent: 'center' },
   deckGridButton: { flex: 0, flexBasis: '30%' },
+  compactLettersButton: { flex: 0, flexBasis: '47%' },
   gridScrollContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingTop: 72 },
   deckButton: {
     flex: 1,

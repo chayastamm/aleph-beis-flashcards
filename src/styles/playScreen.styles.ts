@@ -69,10 +69,12 @@ export const playScreenStyles = StyleSheet.create({
   },
   cardText: { fontFamily: FLASHCARD_FONT_FAMILY, includeFontPadding: false },
   titledGlyph: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  englishTitle: {
+  englishText: {
     fontFamily: READER_FONT_FAMILY,
     fontSize: 24,
     lineHeight: 30,
+  },
+  englishTitle: {
     marginHorizontal: 8,
     marginBottom: 16,
     textAlign: 'center',
@@ -85,6 +87,10 @@ export const playScreenStyles = StyleSheet.create({
     paddingBottom: 24,
   },
   footerItem: { alignItems: 'center' },
+  skipPosition: { position: 'absolute', left: 0, right: 0, bottom: 35, alignItems: 'center' },
+  skipButton: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  skipPressed: { opacity: 0.8 },
+  skipText: { color: '#676767' },
   footerLabel: { fontSize: 22, fontWeight: '900', marginBottom: 8 },
   tryAgainLabel: { color: COLORS.red },
   gotItLabel: { color: COLORS.ink },
