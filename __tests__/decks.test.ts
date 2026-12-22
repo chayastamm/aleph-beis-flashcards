@@ -22,6 +22,7 @@ import {
   getCardsForDeck,
   getCardTextSize,
   getStandaloneNekudahForDeck,
+  getSubjectOption,
   getWordCardsForRound,
   isWordDeck,
   resetWordQueues,
@@ -42,6 +43,13 @@ describe('deck counts', () => {
     expect(getCardsForDeck('hebrewAll')).toHaveLength(34);
     expect(HEBREW_BASIC_LETTERS).toHaveLength(27);
     expect(HEBREW_ENDING_LETTERS).toHaveLength(7);
+  });
+
+  test('Beginner is fourth on the Letters menu and contains Aleph through Yud, with both Beis forms', () => {
+    const options = getSubjectOption('letters').deckOptions;
+    expect(options.map(({ deckType }) => deckType)).toEqual(['hebrewBasic', 'hebrewEnding', 'hebrewAll', 'hebrewBeginner']);
+    expect(options[3].caption).toBe('Beginner');
+    expect(getCardsForDeck('hebrewBeginner')).toEqual(['א', 'בּ', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י']);
   });
 
   test('nekudos decks are 5 easy, 8 hard, 13 all', () => {

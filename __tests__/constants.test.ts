@@ -72,6 +72,7 @@ describe('subject options', () => {
     'hebrewBasic',
     'hebrewEnding',
     'hebrewAll',
+  'hebrewBeginner',
     'nekudosEasy',
     'nekudosHard',
     'nekudosAll',

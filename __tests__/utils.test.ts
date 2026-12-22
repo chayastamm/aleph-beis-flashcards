@@ -35,6 +35,14 @@ import {
   shuffled,
 } from '../src/utils';
 
+test('expanding a word round never redeals its skipped or previously dealt words', () => {
+  resetWordQueues();
+  const dealt = drawWords('wordsTwoLetters', 90);
+  const extra = drawWords('wordsTwoLetters', 20, dealt);
+  expect(extra).toHaveLength(10);
+  expect(new Set([...dealt, ...extra]).size).toBe(100);
+});
+
 const STANDALONE_CARDS = [...NEKUDOS_EASY, ...NEKUDOS_HARD];
 
 describe('getCardsForDeck', () => {
