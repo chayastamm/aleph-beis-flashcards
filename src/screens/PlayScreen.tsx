@@ -188,7 +188,11 @@ export function PlayScreen({
         )}
       </View>
 
-      <View style={[playScreenStyles.footer, isPaused && playScreenStyles.hiddenWhilePaused]}>
+      <View style={[
+        playScreenStyles.footer,
+        windowWidth < 370 && playScreenStyles.compactFooter,
+        isPaused && playScreenStyles.hiddenWhilePaused,
+      ]}>
         <View style={playScreenStyles.footerItem}>
           <Text style={[playScreenStyles.footerLabel, playScreenStyles.tryAgainLabel]}>
             Try Again!
