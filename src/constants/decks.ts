@@ -57,6 +57,7 @@ export type DeckType =
   | 'hebrewBasic'
   | 'hebrewEnding'
   | 'hebrewAll'
+  | 'hebrewBeginner'
   | 'nekudosEasy'
   | 'nekudosHard'
   | 'nekudosAll'
@@ -123,6 +124,13 @@ export const SUBJECT_OPTIONS: SubjectOption[] = [
         caption: 'All',
         accessibilityLabel: 'All Hebrew Letters',
         color: COLORS.yellow,
+      },
+      {
+        deckType: 'hebrewBeginner',
+        label: 'א-י',
+        caption: 'Beginner',
+        accessibilityLabel: 'Beginner Hebrew Letters, Aleph through Yud',
+        color: COLORS.green,
       },
     ],
   },
