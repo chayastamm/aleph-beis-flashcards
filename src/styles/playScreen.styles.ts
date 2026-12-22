@@ -86,6 +86,7 @@ export const playScreenStyles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 24,
   },
+  compactFooter: { justifyContent: 'space-between', paddingHorizontal: 16 },
   footerItem: { alignItems: 'center' },
   skipPosition: { position: 'absolute', left: 0, right: 0, bottom: 35, alignItems: 'center' },
   skipButton: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
