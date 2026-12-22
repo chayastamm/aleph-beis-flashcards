@@ -46,7 +46,7 @@ export function Game() {
   // its original deck, and a random deck stays fixed for the whole round it dealt.
   const [deckCards, setDeckCards] = useState<string[]>([]);
   const [missedCards, setMissedCards] = useState<string[]>([]);
-  // Cards taken out of this round without being played: dropped by picking fewer cards, or left when ending early.
+  // Cards left out of the score and results: skipped, dropped when resizing, or left when ending early.
   const [skippedCards, setSkippedCards] = useState<string[]>([]);
   // How many cards the round had when it was ended early, or null if it was played to the end.
   const [endedEarlyFromCount, setEndedEarlyFromCount] = useState<number | null>(null);
@@ -76,7 +76,9 @@ export function Game() {
     setRoundCards(roundDeck);
     setRemainingCards(shuffled(roundDeck));
     setMissedCards([]);
-    setSkippedCards([]);
+    // A practice-missed round still shows results for the original deck, so previously
+    // excluded cards must stay out of that grid. Starting a fresh deck resets them.
+    if (cards === undefined) setSkippedCards([]);
     setEndedEarlyFromCount(null);
     setPausedAt(null);
     setIsScrolled(false);
@@ -97,6 +99,14 @@ export function Game() {
     const cardsAfterTop = remainingCards.slice(1);
     if (cardsAfterTop.length === 0) showFinish();
     setRemainingCards(cardsAfterTop);
+  };
+
+  // Skip without counting a hit or a miss. The full deck is unchanged for Play Again.
+  const skipTopCard = () => {
+    const topCard = remainingCards[0];
+    setRoundCards(roundCards.filter((card) => card !== topCard));
+    setSkippedCards([...skippedCards, topCard]);
+    removeTopCard();
   };
 
   // Send the card to the back of the deck so it repeats, or record the miss and move on if auto-redo is off.
@@ -140,7 +150,7 @@ export function Game() {
     if (newCardCount < roundCards.length) {
       shortenRound(newCardCount);
     } else if (newCardCount > roundCards.length) {
-      const extraCards = drawWords(deckType, newCardCount - roundCards.length);
+      const extraCards = drawWords(deckType, newCardCount - roundCards.length, deckCards);
       setRoundCards([...roundCards, ...extraCards]);
       setRemainingCards([...remainingCards, ...shuffled(extraCards)]);
       setDeckCards([...deckCards, ...extraCards]);
@@ -199,6 +209,7 @@ export function Game() {
               playBuzzer();
               missTopCard();
             }}
+            onSkip={skipTopCard}
             onPause={pauseRound}
             onResume={resumeRound}
             onEndEarly={endRoundEarly}

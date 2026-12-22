@@ -85,22 +85,24 @@ function getWordPoolForDeck(deckType: DeckType): string[] {
 
 // Deals up to count words from the deck's session queue, continuing where the last
 // round left off.
-export function drawWords(deckType: DeckType, count: number): string[] {
+export function drawWords(deckType: DeckType, count: number, excludedWords: string[] = []): string[] {
   const pool = getWordPoolForDeck(deckType);
+  const excluded = new Set(excludedWords);
   let queue = wordQueues.get(deckType);
   if (!queue) {
     queue = { cards: shuffled(pool), next: 0 };
     wordQueues.set(deckType, queue);
   }
-  const target = Math.min(count, pool.length);
+  const target = Math.min(count, pool.filter((word) => !excluded.has(word)).length);
   const drawn: string[] = [];
   while (drawn.length < target) {
     if (queue.next >= queue.cards.length) {
-      queue.cards = shuffled(pool.filter((word) => !drawn.includes(word)));
+      queue.cards = shuffled(pool.filter((word) => !excluded.has(word) && !drawn.includes(word)));
       queue.next = 0;
     }
-    drawn.push(queue.cards[queue.next]);
+    const nextWord = queue.cards[queue.next];
     queue.next += 1;
+    if (!excluded.has(nextWord)) drawn.push(nextWord);
   }
   return drawn;
 }
@@ -182,6 +184,9 @@ export function getCardsForDeck(deckType: DeckType): string[] {
   switch (deckType) {
     case 'hebrewBasic':
       return HEBREW_BASIC_LETTERS;
+    case 'hebrewBeginner':
+      // Through Yud, including both dotted Beis and undotted Veis.
+      return HEBREW_BASIC_LETTERS.slice(0, HEBREW_BASIC_LETTERS.indexOf('י') + 1);
     case 'hebrewEnding':
       return HEBREW_ENDING_LETTERS;
     case 'hebrewAll':
