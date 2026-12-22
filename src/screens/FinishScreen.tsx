@@ -80,7 +80,7 @@ export function FinishScreen({
           </Animated.Text>
         )}
         <Text style={finishScreenStyles.title}>
-          {!hasScoredCards ? 'Round complete' : isLowScore ? 'Nice try!' : 'Great job!'}
+          {!hasScoredCards ? 'Finished!' : isLowScore ? 'Nice try!' : 'Great job!'}
         </Text>
         <Text style={finishScreenStyles.scoreText}>
           {!hasScoredCards
