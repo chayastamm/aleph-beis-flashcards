@@ -88,7 +88,7 @@ export const playScreenStyles = StyleSheet.create({
   },
   compactFooter: { justifyContent: 'space-between', paddingHorizontal: 16 },
   footerItem: { alignItems: 'center' },
-  skipPosition: { position: 'absolute', left: 0, right: 0, bottom: 21, alignItems: 'center' },
+  skipPosition: { position: 'absolute', left: 0, right: 0, bottom: 15, alignItems: 'center' },
   skipButton: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   skipPressed: { opacity: 0.8 },
   skipText: { color: '#676767', fontSize: 20, lineHeight: 28 },
