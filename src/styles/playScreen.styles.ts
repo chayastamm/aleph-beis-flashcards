@@ -67,8 +67,15 @@ export const playScreenStyles = StyleSheet.create({
     borderWidth: 4,
     borderColor: COLORS.ink,
   },
-  cardText: { fontFamily: FLASHCARD_FONT_FAMILY, includeFontPadding: false },
-  titledGlyph: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  cardText: {
+    fontFamily: FLASHCARD_FONT_FAMILY,
+    includeFontPadding: false,
+    // Some Hebrew marks extend outside the letter's advance. A tightly measured
+    // Text view can clip them on Android, even when there is space on the card.
+    alignSelf: 'stretch',
+    textAlign: 'center',
+  },
+  titledGlyph: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   englishText: {
     fontFamily: READER_FONT_FAMILY,
     fontSize: 24,
